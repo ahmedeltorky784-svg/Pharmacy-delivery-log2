@@ -1623,93 +1623,41 @@
 
 
 
-<script id="phDeliveryAdminGateJS">
+
+
+
+<script id="phDeliverySmoothSyncJS">
 (function() {
-  function isVisible(el) {
-    if (!el) return false;
-    const s = window.getComputedStyle(el);
-    const r = el.getBoundingClientRect();
-    return s.display !== "none" && s.visibility !== "hidden" && parseFloat(s.opacity || "1") > 0 && r.width > 0 && r.height > 0;
-  }
-
-  function isLoginActive() {
-    const pwd = Array.from(document.querySelectorAll('input[type="password"]')).some(isVisible);
-    const loginText = (document.body && document.body.innerText || "").includes("تسجيل الدخول للسجل");
-    return pwd && loginText;
-  }
-
-  function findDeliveryAdminBox() {
-    const extra = document.getElementById("phDeliveryExtraCards");
-    const all = Array.from(document.querySelectorAll("div, section, aside, form"));
-
-    // استبعاد الكروت التي تحتوي على حقول تسجيل الدخول أو هي نفسها الكروت الإضافية
-    const candidates = all.filter(el => {
-      if (!el || el === extra) return false;
-      if (extra && (extra.contains(el) || el.contains(extra))) return false;
-      if (el.querySelector('input[type="password"]')) return false;
-      if (!isVisible(el)) return false;
-
-      const txt = (el.textContent || "");
-      const hasAdminHeading =
-        txt.includes("تحكم الأدمن") ||
-        txt.includes("لوحة الأدمن") ||
-        txt.includes("إعدادات الأدمن") ||
-        txt.includes("إخفاء اللوحة") ||
-        txt.includes("إدارة السجل");
-
-      const hasControls = el.querySelectorAll("button, input, select").length >= 2;
-      const r = el.getBoundingClientRect();
-      return hasAdminHeading && hasControls && r.height >= 70;
-    });
-
-    // اختيار أصغر حاوية مناسبة حتى لا نختار الصفحة بالكامل
-    candidates.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height);
-    return candidates[0] || null;
-  }
-
-  function syncPlacement() {
+  function placeExtraCardsInAdminIfOpen() {
     const box = document.getElementById("phDeliveryExtraCards");
     if (!box) return;
 
-    if (isLoginActive()) {
-      box.style.setProperty("display", "none", "important");
-      return;
-    }
+    const all = Array.from(document.querySelectorAll("div, section, aside, form"));
+    const adminPanel = all.find(el => {
+      if (!el || el === box || box.contains(el) || el.contains(box)) return false;
+      const t = (el.textContent || "");
+      const hasAdminWord = t.includes("تحكم الأدمن") || t.includes("لوحة الأدمن") || t.includes("إخفاء اللوحة");
+      const s = window.getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return hasAdminWord && s.display !== "none" && s.visibility !== "hidden" && r.height > 80;
+    });
 
-    const adminContainer = findDeliveryAdminBox();
-    if (!adminContainer) {
-      box.style.setProperty("display", "none", "important");
-      return;
-    }
-
-    if (box.parentElement !== adminContainer) {
+    if (adminPanel && box.parentElement !== adminPanel) {
       box.classList.remove("ph-del-ext-wrap");
       box.style.maxWidth = "100%";
       box.style.margin = "12px 0 0 0";
       box.style.padding = "0";
-      adminContainer.appendChild(box);
+      adminPanel.appendChild(box);
     }
-
-    box.style.setProperty("display", "block", "important");
   }
 
-  syncPlacement();
-  document.addEventListener("DOMContentLoaded", syncPlacement);
-  window.addEventListener("load", () => {
-    syncPlacement();
-    setTimeout(syncPlacement, 200);
-    setTimeout(syncPlacement, 700);
-    setTimeout(syncPlacement, 1500);
-  });
+  document.addEventListener("click", function() {
+    setTimeout(placeExtraCardsInAdminIfOpen, 120);
+  }, { passive: true });
 
-  document.addEventListener("click", () => {
-    setTimeout(syncPlacement, 50);
-    setTimeout(syncPlacement, 250);
-    setTimeout(syncPlacement, 700);
-  });
-
-  const observer = new MutationObserver(syncPlacement);
-  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+  window.addEventListener("load", function() {
+    setTimeout(placeExtraCardsInAdminIfOpen, 300);
+  }, { passive: true });
 })();
 </script>
 
