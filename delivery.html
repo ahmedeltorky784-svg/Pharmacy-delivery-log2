@@ -419,6 +419,19 @@
   }
 </style>
 
+
+<style id="phLoginGuardCSS">
+  #phDeliveryExtraCards {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  body.ph-login-active #phDeliveryExtraCards,
+  body.ph-admin-closed #phDeliveryExtraCards {
+    display: none !important;
+  }
+</style>
+
 </head>
 <body>
   <div class="container">
@@ -1680,7 +1693,10 @@
 
 
 
-<script id="phHideOnLoginDeliveryJS">
+
+
+
+<script id="phLoginGuardJS">
 (function() {
   const DEFAULT_TEXT = "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
   const KEYS = [
@@ -1696,7 +1712,7 @@
   let player = null;
   let lastPlayed = 0;
 
-  function isShown(el) {
+  function isVisibleNode(el) {
     if (!el) return false;
     let cur = el;
     while (cur && cur !== document.documentElement) {
@@ -1710,39 +1726,38 @@
     return r.width > 0 && r.height > 0;
   }
 
-  function hasActiveLoginPrompt() {
-    const hasPwd = Array.from(document.querySelectorAll('input[type="password"]')).some(isShown);
-    if (hasPwd) return true;
-    const txt = (document.body && document.body.innerText) || "";
-    return txt.includes("تسجيل الدخول للسجل") && txt.includes("دخول");
+  function checkLoginScreen() {
+    const hasPwd = Array.from(document.querySelectorAll('input[type="password"]')).some(isVisibleNode);
+    const bodyTxt = (document.body && document.body.innerText) || "";
+    return hasPwd || (bodyTxt.includes("تسجيل الدخول للسجل") && bodyTxt.includes("دخول"));
   }
 
-  function findVisibleFullAdmin() {
+  function findOpenAdminBox() {
     const box = document.getElementById("phDeliveryExtraCards");
-    const candidates = Array.from(document.querySelectorAll("div, section, aside")).filter(el => {
+    const list = Array.from(document.querySelectorAll("div, section, aside")).filter(el => {
       if (!el || el === box) return false;
       if (box && (box.contains(el) || el.contains(box))) return false;
       const txt = (el.textContent || "");
       if (!txt.includes("لوحة تحكم الأدمن الكاملة")) return false;
       if (txt.includes("سجل ساعات عمل الديليفري")) return false;
       const r = el.getBoundingClientRect();
-      return isShown(el) && r.height > 60 && r.height < 6000;
+      return isVisibleNode(el) && r.height > 60 && r.height < 6000;
     });
-    candidates.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height);
-    return candidates[0] || null;
+    list.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height);
+    return list[0] || null;
   }
 
-  function enforceLoginHide() {
+  function applyState() {
     const box = document.getElementById("phDeliveryExtraCards");
-    if (!box) return;
+    if (!box || !document.body) return;
 
-    if (hasActiveLoginPrompt()) {
-      box.style.setProperty("display", "none", "important");
-      return;
-    }
+    const loginActive = checkLoginScreen();
+    const adminBox = loginActive ? null : findOpenAdminBox();
 
-    const adminPanel = findVisibleFullAdmin();
-    if (!adminPanel) {
+    document.body.classList.toggle("ph-login-active", loginActive);
+    document.body.classList.toggle("ph-admin-closed", !adminBox);
+
+    if (loginActive || !adminBox) {
       box.style.setProperty("display", "none", "important");
       return;
     }
@@ -1762,9 +1777,9 @@
       child.style.boxSizing = "border-box";
     });
 
-    if (box.parentElement !== adminPanel) {
+    if (box.parentElement !== adminBox) {
       box.classList.remove("ph-del-ext-wrap");
-      adminPanel.appendChild(box);
+      adminBox.appendChild(box);
     }
     box.style.setProperty("display", "flex", "important");
   }
@@ -2038,7 +2053,7 @@
   }
 
   document.addEventListener("click", function() {
-    setTimeout(enforceLoginHide, 80);
+    setTimeout(applyState, 80);
   }, { passive: true });
 
   document.addEventListener("change", (e) => handleTimeField(e.target), true);
@@ -2051,7 +2066,7 @@
   function boot() {
     syncUI();
     renderBanner();
-    enforceLoginHide();
+    applyState();
     if (localStorage.getItem(EP_KEY)) {
       setStatus("المزامنة السحابية جاهزة (اضغط جلب الآن للتحديث)");
     }
