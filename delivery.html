@@ -448,6 +448,32 @@
   }
 </style>
 
+
+<style id="phDelActivateUpdatesCSS">
+  #phDelActivateAllBtn {
+    width: 100%;
+    margin-top: 10px;
+    background: linear-gradient(135deg, #198754, #125c39);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 11px;
+    padding: 11px 14px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  #phDelActivateAllBtn:active {
+    transform: scale(0.99);
+  }
+  #phDelActivateAllStatus {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #b7f5d0;
+  }
+</style>
+
 </head>
 <body>
   <div class="container">
@@ -1777,6 +1803,116 @@ window.addEventListener("DOMContentLoaded", drawPharmacyEmployees);
       bindSuiteEvents();
       syncPlacementAndSalawat();
     }, 450);
+  });
+})();
+</script>
+
+
+<script id="phDelActivateUpdatesJS">
+(function() {
+  var K_ACT_TS = "ph_del_admin_activated_ts_v1";
+  var K_ACT_BUNDLE = "ph_del_admin_activated_bundle_v1";
+
+  function collectAdminSnapshot() {
+    var snap = {
+      activatedAt: Date.now(),
+      salawatText: "",
+      salawatWhen: "always",
+      audioMode: "manual",
+      syncUrl: ""
+    };
+    try {
+      var sTxtEl = document.getElementById("phDelSalawatText");
+      var sWhenEl = document.getElementById("phDelSalawatWhen");
+      var aModeEl = document.getElementById("phDelEntryAudioMode");
+      var uEl = document.getElementById("phDelSuiteSyncUrl") || document.getElementById("phDelSyncEndpointInput");
+
+      snap.salawatText = (sTxtEl ? sTxtEl.value : localStorage.getItem("ph_del_salawat_txt_v1")) || "";
+      snap.salawatWhen = (sWhenEl ? sWhenEl.value : localStorage.getItem("ph_del_salawat_when_v1")) || "always";
+      snap.audioMode = (aModeEl ? aModeEl.value : localStorage.getItem("ph_del_entry_audio_mode_v1")) || "manual";
+      snap.syncUrl = (uEl ? uEl.value.trim() : localStorage.getItem("ph_del_suite_sync_url_v1")) || "";
+
+      localStorage.setItem("ph_del_salawat_txt_v1", snap.salawatText);
+      localStorage.setItem("ph_del_salawat_when_v1", snap.salawatWhen);
+      localStorage.setItem("ph_del_entry_audio_mode_v1", snap.audioMode);
+      if (snap.syncUrl) {
+        localStorage.setItem("ph_del_suite_sync_url_v1", snap.syncUrl);
+        localStorage.setItem("ph_del_sync_endpoint_v1", snap.syncUrl);
+      }
+      localStorage.setItem(K_ACT_TS, String(snap.activatedAt));
+      localStorage.setItem(K_ACT_BUNDLE, JSON.stringify(snap));
+    } catch (e) {}
+    return snap;
+  }
+
+  function triggerAllAdminUpdatesOnce() {
+    var snap = collectAdminSnapshot();
+    var statusEl = document.getElementById("phDelActivateAllStatus");
+    var syncStatusEl = document.getElementById("phDelSuiteSyncStatus");
+
+    // حفظ إعدادات الأدمن لو الزر الأصلي موجود
+    var allBtns = Array.from(document.querySelectorAll("button"));
+    var saveAdminBtn = allBtns.find(function(b) {
+      return (b.textContent || "").indexOf("حفظ كل إعدادات الأدمن") !== -1;
+    });
+    if (saveAdminBtn) {
+      try { saveAdminBtn.click(); } catch (e) {}
+    }
+
+    // تحديث بانر الصلاة على النبي فوراً
+    var banner = document.getElementById("phDelSalawatLiveBanner");
+    if (snap.salawatText && banner) {
+      var firstDiv = banner.querySelector("div");
+      if (firstDiv) firstDiv.textContent = snap.salawatText;
+    }
+
+    // إرسال سحابي لو رابط npoint موجود
+    if (snap.syncUrl && /^https?:\/\//i.test(snap.syncUrl)) {
+      fetch(snap.syncUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(snap)
+      }).then(function() {
+        if (statusEl) statusEl.textContent = "✅ تم تفعيل وتغيير التحديثات عند الموظفين وسحابياً";
+        if (syncStatusEl) syncStatusEl.textContent = "الحالة: تم تطبيق التحديثات وإرسالها";
+      }).catch(function() {
+        if (statusEl) statusEl.textContent = "✅ تم تفعيل وتغيير التحديثات عند الموظفين محلياً";
+        if (syncStatusEl) syncStatusEl.textContent = "الحالة: التحديثات مفعلة محلياً";
+      });
+    } else {
+      if (statusEl) statusEl.textContent = "✅ تم تفعيل وتغيير التحديثات عند الموظفين";
+      if (syncStatusEl) syncStatusEl.textContent = "الحالة: تم تفعيل التحديثات عند الموظفين";
+    }
+  }
+
+  function ensureActivateButtonInSyncCard() {
+    var syncCard = document.getElementById("phDelSyncSuiteCard");
+    if (!syncCard) return;
+
+    if (!document.getElementById("phDelActivateAllBtn")) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "phDelActivateAllBtn";
+      btn.textContent = "تفعيل وتغير التحديثات عند الموظفين";
+      btn.addEventListener("click", triggerAllAdminUpdatesOnce);
+
+      var st = document.createElement("div");
+      st.id = "phDelActivateAllStatus";
+      try {
+        var lastTs = localStorage.getItem(K_ACT_TS);
+        if (lastTs) {
+          st.textContent = "✅ التحديثات مفعلة عند الموظفين";
+        }
+      } catch (e) {}
+
+      syncCard.appendChild(btn);
+      syncCard.appendChild(st);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    ensureActivateButtonInSyncCard();
+    setInterval(ensureActivateButtonInSyncCard, 500);
   });
 })();
 </script>
