@@ -1309,7 +1309,19 @@
 <!-- PH_DELIVERY_EXT_END -->
 
 
-<script id="phDeliveryBundleJS">
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="phUnfreezeDeliveryJS">
 (function() {
   const DEFAULT_TEXT = "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
   const KEYS = [
@@ -1324,6 +1336,31 @@
   const bc = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("ph_del2_live_sync") : null;
   let player = null;
   let lastPlayed = 0;
+
+  // فك أي تجميد أو طبقة تغطية عالقة بعد تسجيل الدخول
+  function clearAnyFreeze() {
+    try {
+      document.body.style.pointerEvents = "auto";
+      document.body.style.overflow = "auto";
+      document.documentElement.style.pointerEvents = "auto";
+      document.documentElement.style.overflow = "auto";
+    } catch (e) {}
+
+    Array.from(document.querySelectorAll("*")).forEach(el => {
+      if (el === document.body || el === document.documentElement) return;
+      const s = window.getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const pe = s.pointerEvents;
+      const pos = s.position;
+      // إخفاء أي طبقة شفافة أو toast تغطي الشاشة وتمنع الضغط
+      if ((pos === "fixed" || pos === "sticky") && pe !== "none") {
+        const txt = (el.textContent || "").trim();
+        if (txt.includes("تم تسجيل الدخول") && r.height < 220) {
+          el.style.display = "none";
+        }
+      }
+    });
+  }
 
   function toast(msg) {
     if (typeof window.phShowToast === "function") window.phShowToast(msg);
@@ -1471,6 +1508,27 @@
     }
   }
 
+  function moveBoxToOpenAdmin() {
+    const box = document.getElementById("phDeliveryExtraCards");
+    if (!box) return;
+    const all = Array.from(document.querySelectorAll("div, section, aside, form"));
+    const panel = all.find(el => {
+      if (!el || el === box || box.contains(el) || el.contains(box)) return false;
+      const t = (el.textContent || "");
+      if (!t.includes("تحكم الأدمن") && !t.includes("لوحة الأدمن") && !t.includes("إخفاء اللوحة")) return false;
+      const s = window.getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return s.display !== "none" && s.visibility !== "hidden" && r.height > 80;
+    });
+    if (panel && box.parentElement !== panel) {
+      box.classList.remove("ph-del-ext-wrap");
+      box.style.maxWidth = "100%";
+      box.style.margin = "12px 0 0 0";
+      box.style.padding = "0";
+      panel.appendChild(box);
+    }
+  }
+
   function syncUI() {
     const modeSel = document.getElementById("phDel2PlayMode");
     if (modeSel) modeSel.value = localStorage.getItem("ph_del2_schedule_mode") || "manual";
@@ -1593,6 +1651,11 @@
     bc.onmessage = (ev) => applyPayload(ev.data);
   }
 
+  document.addEventListener("click", function() {
+    clearAnyFreeze();
+    setTimeout(moveBoxToOpenAdmin, 150);
+  }, { passive: true });
+
   document.addEventListener("change", (e) => handleTimeField(e.target), true);
   document.addEventListener("input", (e) => {
     if (e.target && typeof e.target.value === "string" && e.target.value.trim().length > 0) {
@@ -1601,13 +1664,11 @@
   }, true);
 
   function boot() {
+    clearAnyFreeze();
     syncUI();
     renderBanner();
-    const ep = localStorage.getItem(EP_KEY);
-    if (ep) {
-      setStatus("المزامنة السحابية نشطة");
-      window.phDel2PullSync();
-      setInterval(window.phDel2PullSync, 8000);
+    if (localStorage.getItem(EP_KEY)) {
+      setStatus("المزامنة السحابية جاهزة (اضغط جلب الآن للتحديث)");
     }
   }
 
@@ -1616,48 +1677,6 @@
   } else {
     boot();
   }
-})();
-</script>
-
-
-
-
-
-
-
-
-<script id="phDeliverySmoothSyncJS">
-(function() {
-  function placeExtraCardsInAdminIfOpen() {
-    const box = document.getElementById("phDeliveryExtraCards");
-    if (!box) return;
-
-    const all = Array.from(document.querySelectorAll("div, section, aside, form"));
-    const adminPanel = all.find(el => {
-      if (!el || el === box || box.contains(el) || el.contains(box)) return false;
-      const t = (el.textContent || "");
-      const hasAdminWord = t.includes("تحكم الأدمن") || t.includes("لوحة الأدمن") || t.includes("إخفاء اللوحة");
-      const s = window.getComputedStyle(el);
-      const r = el.getBoundingClientRect();
-      return hasAdminWord && s.display !== "none" && s.visibility !== "hidden" && r.height > 80;
-    });
-
-    if (adminPanel && box.parentElement !== adminPanel) {
-      box.classList.remove("ph-del-ext-wrap");
-      box.style.maxWidth = "100%";
-      box.style.margin = "12px 0 0 0";
-      box.style.padding = "0";
-      adminPanel.appendChild(box);
-    }
-  }
-
-  document.addEventListener("click", function() {
-    setTimeout(placeExtraCardsInAdminIfOpen, 120);
-  }, { passive: true });
-
-  window.addEventListener("load", function() {
-    setTimeout(placeExtraCardsInAdminIfOpen, 300);
-  }, { passive: true });
 })();
 </script>
 
