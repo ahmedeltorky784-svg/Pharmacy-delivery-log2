@@ -334,6 +334,91 @@
   <link rel="icon" type="image/png" href="./media/logo.png" />
 <link rel="icon" type="image/png" href="./icon.png?v=3">
 <link rel="apple-touch-icon" href="./icon.png?v=3">
+
+<style id="phDeliveryBundleCSS">
+  .ph-del-ext-wrap {
+    max-width: 680px;
+    margin: 14px auto;
+    padding: 0 10px;
+    direction: rtl;
+  }
+  .ph-del-card {
+    background: #3b0914;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 18px;
+    padding: 15px;
+    margin-top: 12px;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+  }
+  .ph-del-title {
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #ffd6df;
+    font-size: 15px;
+  }
+  .ph-del-label {
+    display: block;
+    font-size: 13px;
+    color: #f3c6d0;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .ph-del-input, .ph-del-select, .ph-del-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #24040b;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-weight: 700;
+  }
+  .ph-del-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .ph-del-btn-green {
+    background: #198754;
+    color: #fff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ph-del-btn-burgundy {
+    background: #b91c3c;
+    color: #fff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ph-del-btn-dark {
+    background: #5c1122;
+    color: #fff;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ph-del-btn-muted {
+    background: #2a050d;
+    color: #f5c2cd;
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+
 </head>
 <body>
   <div class="container">
@@ -1155,5 +1240,384 @@
   </script>
 <div id="loginToast" class="login-toast" role="status" aria-live="polite"></div>
 <audio id="loginSuccessAudio" src="./media/login_sound.mp4" preload="auto"></audio>
+
+<!-- PH_DELIVERY_EXT_START -->
+<div id="phDeliveryExtraCards" class="ph-del-ext-wrap">
+  <div class="ph-del-card">
+    <div class="ph-del-title">⏱️ إضافة صوت وقت كتابة المواعيد</div>
+    <div style="margin-bottom:10px;">
+      <input type="file" accept="audio/*,video/*" onchange="phDel2Audio(this)" style="color:#fff;max-width:100%;">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="ph-del-label">طريقة التشغيل:</label>
+      <select id="phDel2PlayMode" class="ph-del-select" onchange="phDel2SetMode(this.value)">
+        <option value="manual">يدوي (بزر التشغيل فقط - مش تلقائي)</option>
+        <option value="auto">تلقائي (يشتغل عند كتابة المواعيد)</option>
+      </select>
+    </div>
+    <div class="ph-del-btns">
+      <button type="button" class="ph-del-btn-burgundy" onclick="phDel2PlayAudio()">▶ تشغيل الصوت</button>
+      <button type="button" class="ph-del-btn-dark" onclick="phDel2StopAudio()">إيقاف</button>
+      <button type="button" class="ph-del-btn-muted" onclick="phDel2ClearAudio()">إلغاء الصوت</button>
+    </div>
+  </div>
+
+  <div class="ph-del-card">
+    <div class="ph-del-title">🕌 إضافة ذكر / كتابة / صورة للصلاة على النبي ﷺ</div>
+    <div style="margin-bottom:10px;">
+      <label class="ph-del-label">موعد الظهور:</label>
+      <select id="phDel2SalawatMode" class="ph-del-select">
+        <option value="always">في أي وقت (ظهور دائم)</option>
+        <option value="friday">كل يوم جمعة فقط (تلقائياً)</option>
+        <option value="hidden">إخفاء حالياً</option>
+      </select>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="ph-del-label">الكتابة أو الذكر:</label>
+      <textarea id="phDel2SalawatText" rows="2" class="ph-del-textarea" placeholder="اكتب الذكر أو صيغة الصلاة على النبي...">اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ</textarea>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label class="ph-del-label">إرفاق صورة (اختياري):</label>
+      <input type="file" accept="image/*" onchange="phDel2SalawatImg(this)" style="color:#fff;max-width:100%;">
+      <div id="phDel2SalawatPreview" style="margin-top:8px;display:none;">
+        <img id="phDel2SalawatImgEl" src="" style="max-height:95px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);">
+      </div>
+    </div>
+    <div class="ph-del-btns">
+      <button type="button" class="ph-del-btn-green" onclick="phDel2SaveSalawat()">💾 حفظ ونشر</button>
+      <button type="button" class="ph-del-btn-dark" onclick="phDel2ClearSalawatImg()">حذف الصورة</button>
+      <button type="button" class="ph-del-btn-muted" onclick="phDel2ResetSalawat()">مسح الكل</button>
+    </div>
+  </div>
+
+  <div class="ph-del-card">
+    <div class="ph-del-title">🔄 مزامنة التغييرات عند الموظفين</div>
+    <div style="font-size:12px;color:#f3c6d0;margin-bottom:10px;line-height:1.6;">
+      يحدّث التبويبات المفتوحة فوراً. وللمزامنة بين أجهزة مختلفة، ضع رابط تخزين JSON مشترك (مثل npoint.io) ثم اضغط حفظ وربط.
+    </div>
+    <div style="margin-bottom:10px;">
+      <input id="phDel2SyncUrl" type="url" class="ph-del-input" placeholder="https://api.npoint.io/YOUR_BIN_ID">
+    </div>
+    <div class="ph-del-btns">
+      <button type="button" class="ph-del-btn-green" onclick="phDel2SaveSync()">💾 حفظ وربط</button>
+      <button type="button" class="ph-del-btn-burgundy" onclick="phDel2PushSync()">⬆️ إرسال الآن</button>
+      <button type="button" class="ph-del-btn-dark" onclick="phDel2PullSync()">⬇️ جلب الآن</button>
+    </div>
+    <div id="phDel2SyncStatus" style="font-size:12px;color:#ffd6df;margin-top:8px;">الحالة: المزامنة المحلية مفعلة</div>
+  </div>
+</div>
+<!-- PH_DELIVERY_EXT_END -->
+
+
+<script id="phDeliveryBundleJS">
+(function() {
+  const DEFAULT_TEXT = "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
+  const KEYS = [
+    "ph_del2_schedule_mode",
+    "ph_del2_schedule_audio",
+    "ph_del2_salawat_mode",
+    "ph_del2_salawat_text",
+    "ph_del2_salawat_img"
+  ];
+  const EP_KEY = "ph_del2_sync_endpoint";
+  const TS_KEY = "ph_del2_sync_ts";
+  const bc = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("ph_del2_live_sync") : null;
+  let player = null;
+  let lastPlayed = 0;
+
+  function toast(msg) {
+    if (typeof window.phShowToast === "function") window.phShowToast(msg);
+  }
+
+  function setStatus(msg) {
+    const el = document.getElementById("phDel2SyncStatus");
+    if (el) el.textContent = "الحالة: " + msg;
+  }
+
+  window.phDel2SetMode = function(mode) {
+    const clean = (mode === "auto") ? "auto" : "manual";
+    try { localStorage.setItem("ph_del2_schedule_mode", clean); } catch (e) {}
+    broadcastSync();
+    toast(clean === "auto" ? "تم ضبط صوت المواعيد: تلقائي" : "تم ضبط صوت المواعيد: يدوي");
+  };
+
+  window.phDel2Audio = function(inp) {
+    const f = inp && inp.files && inp.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { localStorage.setItem("ph_del2_schedule_audio", r.result); } catch (e) {}
+      broadcastSync();
+      toast("تم التسجيل بنجاح");
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.phDel2PlayAudio = function() {
+    const srcAudio = localStorage.getItem("ph_del2_schedule_audio") || "media/nasheed.mp4";
+    if (player) { try { player.pause(); } catch (e) {} }
+    player = new Audio(srcAudio);
+    player.play().catch(() => {});
+  };
+
+  window.phDel2StopAudio = function() {
+    if (player) { try { player.pause(); player.currentTime = 0; } catch (e) {} }
+  };
+
+  window.phDel2ClearAudio = function() {
+    window.phDel2StopAudio();
+    try { localStorage.removeItem("ph_del2_schedule_audio"); } catch (e) {}
+    broadcastSync();
+    toast("تم التسجيل بنجاح");
+  };
+
+  function handleTimeField(target) {
+    if ((localStorage.getItem("ph_del2_schedule_mode") || "manual") !== "auto") return;
+    if (!target || !target.closest || target.closest("#phDeliveryExtraCards")) return;
+    const inTable = !!target.closest("table");
+    const label = (target.getAttribute && (target.getAttribute("placeholder") || target.getAttribute("aria-label") || target.name || "")) || "";
+    const isTime = target.type === "time" || /موعد|مواعيد|ساعة|ساعات|دقيقة|وقت|توصيل|استلام/i.test(label);
+    if (!inTable && !isTime) return;
+    const now = Date.now();
+    if (now - lastPlayed < 1100) return;
+    lastPlayed = now;
+    if (localStorage.getItem("ph_del2_schedule_audio")) {
+      window.phDel2PlayAudio();
+    }
+  }
+
+  window.phDel2SalawatImg = function(inp) {
+    const f = inp && inp.files && inp.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { localStorage.setItem("ph_del2_salawat_img", r.result); } catch (e) {}
+      syncUI();
+      renderBanner();
+      broadcastSync();
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.phDel2SaveSalawat = function() {
+    const modeEl = document.getElementById("phDel2SalawatMode");
+    const txtEl = document.getElementById("phDel2SalawatText");
+    try {
+      if (modeEl) localStorage.setItem("ph_del2_salawat_mode", modeEl.value);
+      if (txtEl) localStorage.setItem("ph_del2_salawat_text", txtEl.value.trim());
+    } catch (e) {}
+    renderBanner();
+    broadcastSync();
+    toast("تم التسجيل بنجاح");
+  };
+
+  window.phDel2ClearSalawatImg = function() {
+    try { localStorage.removeItem("ph_del2_salawat_img"); } catch (e) {}
+    syncUI();
+    renderBanner();
+    broadcastSync();
+    toast("تم التسجيل بنجاح");
+  };
+
+  window.phDel2ResetSalawat = function() {
+    try {
+      localStorage.setItem("ph_del2_salawat_mode", "hidden");
+      localStorage.removeItem("ph_del2_salawat_text");
+      localStorage.removeItem("ph_del2_salawat_img");
+    } catch (e) {}
+    syncUI();
+    renderBanner();
+    broadcastSync();
+    toast("تم التسجيل بنجاح");
+  };
+
+  function renderBanner() {
+    let banner = document.getElementById("phDel2SalawatBanner");
+    const mode = localStorage.getItem("ph_del2_salawat_mode") || "always";
+    const savedTxt = localStorage.getItem("ph_del2_salawat_text");
+    const textToShow = (savedTxt !== null) ? savedTxt : DEFAULT_TEXT;
+    const imgToShow = localStorage.getItem("ph_del2_salawat_img") || "";
+    const isFriday = (new Date().getDay() === 5);
+    const shouldShow = (mode === "always") || (mode === "friday" && isFriday);
+
+    if (!shouldShow || (!textToShow && !imgToShow)) {
+      if (banner) banner.style.display = "none";
+      return;
+    }
+
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "phDel2SalawatBanner";
+      banner.style.cssText = "max-width:680px;margin:12px auto;padding:14px 16px;background:linear-gradient(135deg,#4b0e1d,#2b060f);color:#fff;border-radius:18px;border:1px solid rgba(255,214,223,0.28);text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.22);";
+      const anchor = document.querySelector("header, .container, main, body");
+      if (anchor && anchor !== document.body) anchor.insertAdjacentElement("afterbegin", banner);
+      else document.body.insertAdjacentElement("afterbegin", banner);
+    }
+
+    banner.innerHTML = "";
+    banner.style.display = "block";
+
+    if (textToShow) {
+      const p = document.createElement("div");
+      p.style.cssText = "font-weight:800;font-size:16px;line-height:1.6;color:#ffe6ec;";
+      p.textContent = textToShow;
+      banner.appendChild(p);
+    }
+    if (imgToShow) {
+      const im = document.createElement("img");
+      im.src = imgToShow;
+      im.style.cssText = "max-width:100%;max-height:220px;border-radius:14px;margin-top:10px;border:1px solid rgba(255,255,255,0.2);object-fit:contain;";
+      banner.appendChild(im);
+    }
+  }
+
+  function syncUI() {
+    const modeSel = document.getElementById("phDel2PlayMode");
+    if (modeSel) modeSel.value = localStorage.getItem("ph_del2_schedule_mode") || "manual";
+
+    const sMode = document.getElementById("phDel2SalawatMode");
+    const sTxt = document.getElementById("phDel2SalawatText");
+    const prev = document.getElementById("phDel2SalawatPreview");
+    const imgEl = document.getElementById("phDel2SalawatImgEl");
+
+    if (sMode) sMode.value = localStorage.getItem("ph_del2_salawat_mode") || "always";
+    const savedTxt = localStorage.getItem("ph_del2_salawat_text");
+    if (sTxt && savedTxt !== null) sTxt.value = savedTxt;
+
+    const savedImg = localStorage.getItem("ph_del2_salawat_img");
+    if (prev && imgEl) {
+      if (savedImg) { imgEl.src = savedImg; prev.style.display = "block"; }
+      else { prev.style.display = "none"; }
+    }
+
+    const urlInp = document.getElementById("phDel2SyncUrl");
+    const ep = localStorage.getItem(EP_KEY);
+    if (urlInp && ep && !urlInp.value) urlInp.value = ep;
+  }
+
+  function collectPayload() {
+    const data = {};
+    KEYS.forEach(k => {
+      try {
+        const v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+      } catch (e) {}
+    });
+    return { updatedAt: Date.now(), data };
+  }
+
+  function applyPayload(payload) {
+    if (!payload || !payload.data) return;
+    const incomingTs = Number(payload.updatedAt || 0);
+    const currentTs = Number(localStorage.getItem(TS_KEY) || 0);
+    if (incomingTs && incomingTs <= currentTs) return;
+
+    let changed = false;
+    KEYS.forEach(k => {
+      if (Object.prototype.hasOwnProperty.call(payload.data, k)) {
+        const val = payload.data[k];
+        if (localStorage.getItem(k) !== val) {
+          try { localStorage.setItem(k, val); } catch (e) {}
+          changed = true;
+        }
+      }
+    });
+    if (incomingTs) {
+      try { localStorage.setItem(TS_KEY, String(incomingTs)); } catch (e) {}
+    }
+    if (changed) {
+      syncUI();
+      renderBanner();
+    }
+  }
+
+  function broadcastSync() {
+    const payload = collectPayload();
+    try { localStorage.setItem(TS_KEY, String(payload.updatedAt)); } catch (e) {}
+    if (bc) {
+      try { bc.postMessage(payload); } catch (e) {}
+    }
+    const ep = localStorage.getItem(EP_KEY);
+    if (ep) {
+      fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(() => setStatus("تمت المزامنة السحابية"))
+        .catch(() => setStatus("تعذر الإرسال للسحابة"));
+    }
+  }
+
+  window.phDel2SaveSync = function() {
+    const inp = document.getElementById("phDel2SyncUrl");
+    const url = inp ? inp.value.trim() : "";
+    try {
+      if (url) localStorage.setItem(EP_KEY, url);
+      else localStorage.removeItem(EP_KEY);
+    } catch (e) {}
+    setStatus(url ? "تم حفظ رابط المزامنة السحابية" : "المزامنة المحلية فقط");
+    toast("تم التسجيل بنجاح");
+    if (url) window.phDel2PushSync();
+  };
+
+  window.phDel2PushSync = function() {
+    broadcastSync();
+    toast("تم التسجيل بنجاح");
+  };
+
+  window.phDel2PullSync = function() {
+    const ep = localStorage.getItem(EP_KEY);
+    if (!ep) {
+      syncUI();
+      renderBanner();
+      setStatus("تم تحديث البيانات المحلية");
+      return;
+    }
+    fetch(ep, { cache: "no-store" })
+      .then(r => r.json())
+      .then(json => {
+        const payload = (json && json.data) ? json : (json && json.record && json.record.data ? json.record : null);
+        if (payload) applyPayload(payload);
+        setStatus("تم جلب أحدث تحديث");
+      })
+      .catch(() => setStatus("تعذر الجلب من السحابة"));
+  };
+
+  window.addEventListener("storage", (e) => {
+    if (KEYS.includes(e.key) || e.key === TS_KEY) {
+      syncUI();
+      renderBanner();
+    }
+  });
+  if (bc) {
+    bc.onmessage = (ev) => applyPayload(ev.data);
+  }
+
+  document.addEventListener("change", (e) => handleTimeField(e.target), true);
+  document.addEventListener("input", (e) => {
+    if (e.target && typeof e.target.value === "string" && e.target.value.trim().length > 0) {
+      handleTimeField(e.target);
+    }
+  }, true);
+
+  function boot() {
+    syncUI();
+    renderBanner();
+    const ep = localStorage.getItem(EP_KEY);
+    if (ep) {
+      setStatus("المزامنة السحابية نشطة");
+      window.phDel2PullSync();
+      setInterval(window.phDel2PullSync, 8000);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
 </body>
 </html>
