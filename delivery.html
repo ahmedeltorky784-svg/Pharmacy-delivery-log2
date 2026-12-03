@@ -2004,5 +2004,138 @@ window.addEventListener("DOMContentLoaded", drawPharmacyEmployees);
 })();
 </script>
 
+
+<script id="phDelStaffAudioSyncJS">
+(function() {
+  var K_SRC = "ph_del_entry_audio_src_v1";
+  var K_NAME = "ph_del_entry_audio_name_v1";
+  var K_MODE = "ph_del_entry_audio_mode_v1";
+  var K_VER = "ph_del_entry_audio_ver_v1";
+  var K_SYNC_URL = "ph_del_suite_sync_url_v1";
+
+  var lastVerSeen = "";
+
+  function pushAudioToCloudIfConfigured() {
+    var u = "";
+    try {
+      u = localStorage.getItem(K_SYNC_URL) || localStorage.getItem("ph_del_sync_endpoint_v1") || "";
+    } catch (e) {}
+    if (!u || !/^https?:\/\//i.test(u)) return;
+
+    var payload = {};
+    try {
+      payload = {
+        updatedAt: Date.now(),
+        audioSrc: localStorage.getItem(K_SRC) || "",
+        audioName: localStorage.getItem(K_NAME) || "",
+        audioMode: localStorage.getItem(K_MODE) || "manual",
+        audioVer: localStorage.getItem(K_VER) || ""
+      };
+    } catch (e) {}
+
+    fetch(u, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).catch(function() {});
+  }
+
+  function pullAudioFromCloudIfNewer() {
+    var u = "";
+    try {
+      u = localStorage.getItem(K_SYNC_URL) || localStorage.getItem("ph_del_sync_endpoint_v1") || "";
+    } catch (e) {}
+    if (!u || !/^https?:\/\//i.test(u)) return;
+
+    fetch(u).then(function(r) { return r.json(); }).then(function(data) {
+      if (!data) return;
+      try {
+        if (typeof data.audioSrc === "string") {
+          if (data.audioSrc) localStorage.setItem(K_SRC, data.audioSrc);
+          else localStorage.removeItem(K_SRC);
+        }
+        if (typeof data.audioName === "string") {
+          localStorage.setItem(K_NAME, data.audioName);
+        }
+        if (typeof data.audioMode === "string") {
+          localStorage.setItem(K_MODE, data.audioMode);
+        }
+        if (data.audioVer) {
+          localStorage.setItem(K_VER, String(data.audioVer));
+        }
+      } catch (e) {}
+    }).catch(function() {});
+  }
+
+  function hookAdminAudioButtons() {
+    var saveBtn = document.getElementById("phDelSaveAudioChangesBtn");
+    var clearBtn = document.getElementById("phDelClearEntryAudioBtn");
+    var actBtn = document.getElementById("phDelActivateAllBtn");
+
+    if (saveBtn && !saveBtn.dataset.staffHook) {
+      saveBtn.dataset.staffHook = "1";
+      saveBtn.addEventListener("click", function() {
+        setTimeout(function() {
+          try { localStorage.setItem(K_VER, String(Date.now())); } catch (e) {}
+          pushAudioToCloudIfConfigured();
+        }, 120);
+      });
+    }
+
+    if (clearBtn && !clearBtn.dataset.staffHook) {
+      clearBtn.dataset.staffHook = "1";
+      clearBtn.addEventListener("click", function() {
+        setTimeout(function() {
+          try { localStorage.setItem(K_VER, "cleared_" + Date.now()); } catch (e) {}
+          pushAudioToCloudIfConfigured();
+        }, 120);
+      });
+    }
+
+    if (actBtn && !actBtn.dataset.staffHook) {
+      actBtn.dataset.staffHook = "1";
+      actBtn.addEventListener("click", function() {
+        setTimeout(function() {
+          try { localStorage.setItem(K_VER, String(Date.now())); } catch (e) {}
+          pushAudioToCloudIfConfigured();
+        }, 140);
+      });
+    }
+  }
+
+  function checkVersionAndAutoPlayIfNeeded() {
+    var ver = "";
+    var mode = "manual";
+    try {
+      ver = localStorage.getItem(K_VER) || "";
+      mode = localStorage.getItem(K_MODE) || "manual";
+    } catch (e) {}
+
+    if (ver && ver !== lastVerSeen) {
+      lastVerSeen = ver;
+      if (mode === "auto" && ver.indexOf("cleared_") !== 0) {
+        var playBtn = document.getElementById("phDelMpToggleBtn");
+        if (playBtn && playBtn.textContent.indexOf("▶") !== -1) {
+          try { playBtn.click(); } catch (e) {}
+        }
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    hookAdminAudioButtons();
+    pullAudioFromCloudIfNewer();
+    checkVersionAndAutoPlayIfNeeded();
+
+    setInterval(function() {
+      hookAdminAudioButtons();
+      checkVersionAndAutoPlayIfNeeded();
+    }, 600);
+
+    setInterval(pullAudioFromCloudIfNewer, 8000);
+  });
+})();
+</script>
+
 </body>
 </html>
