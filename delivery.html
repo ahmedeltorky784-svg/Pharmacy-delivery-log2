@@ -1321,7 +1321,10 @@
 
 
 
-<script id="phUnfreezeDeliveryJS">
+
+
+
+<script id="phCleanAdminOnlyDeliveryJS">
 (function() {
   const DEFAULT_TEXT = "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
   const KEYS = [
@@ -1337,29 +1340,68 @@
   let player = null;
   let lastPlayed = 0;
 
-  // فك أي تجميد أو طبقة تغطية عالقة بعد تسجيل الدخول
-  function clearAnyFreeze() {
-    try {
-      document.body.style.pointerEvents = "auto";
-      document.body.style.overflow = "auto";
-      document.documentElement.style.pointerEvents = "auto";
-      document.documentElement.style.overflow = "auto";
-    } catch (e) {}
+  function isElementTrulyVisible(el) {
+    if (!el) return false;
+    const s = window.getComputedStyle(el);
+    if (s.display === "none" || s.visibility === "hidden" || parseFloat(s.opacity || "1") === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
 
-    Array.from(document.querySelectorAll("*")).forEach(el => {
-      if (el === document.body || el === document.documentElement) return;
-      const s = window.getComputedStyle(el);
+  function isOnLoginScreen() {
+    const pwdVisible = Array.from(document.querySelectorAll('input[type="password"]')).some(isElementTrulyVisible);
+    const bodyText = (document.body && document.body.innerText) || "";
+    return pwdVisible || bodyText.includes("تسجيل الدخول للسجل");
+  }
+
+  function findOpenAdminContainer() {
+    const box = document.getElementById("phDeliveryExtraCards");
+    const candidates = Array.from(document.querySelectorAll("div, section, aside, form")).filter(el => {
+      if (!el || el === box) return false;
+      if (box && (box.contains(el) || el.contains(box))) return false;
+      if (!isElementTrulyVisible(el)) return false;
+      if (el.querySelector('input[type="password"]')) return false;
+
+      const txt = (el.textContent || "");
+      const hasAdminSignal =
+        txt.includes("تحكم الأدمن") ||
+        txt.includes("لوحة الأدمن") ||
+        txt.includes("إعدادات الأدمن") ||
+        txt.includes("إخفاء اللوحة") ||
+        txt.includes("حفظ إعدادات");
+
+      const controlsCount = el.querySelectorAll("button, input, select, textarea").length;
       const r = el.getBoundingClientRect();
-      const pe = s.pointerEvents;
-      const pos = s.position;
-      // إخفاء أي طبقة شفافة أو toast تغطي الشاشة وتمنع الضغط
-      if ((pos === "fixed" || pos === "sticky") && pe !== "none") {
-        const txt = (el.textContent || "").trim();
-        if (txt.includes("تم تسجيل الدخول") && r.height < 220) {
-          el.style.display = "none";
-        }
-      }
+      return hasAdminSignal && controlsCount >= 2 && r.height >= 70 && r.height < window.innerHeight * 3;
     });
+
+    candidates.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height);
+    return candidates[0] || null;
+  }
+
+  function syncCardsVisibilityAndPosition() {
+    const box = document.getElementById("phDeliveryExtraCards");
+    if (!box) return;
+
+    if (isOnLoginScreen()) {
+      box.style.display = "none";
+      return;
+    }
+
+    const adminPanel = findOpenAdminContainer();
+    if (!adminPanel) {
+      box.style.display = "none";
+      return;
+    }
+
+    if (box.parentElement !== adminPanel) {
+      box.classList.remove("ph-del-ext-wrap");
+      box.style.maxWidth = "100%";
+      box.style.margin = "12px 0 0 0";
+      box.style.padding = "0";
+      adminPanel.appendChild(box);
+    }
+    box.style.display = "block";
   }
 
   function toast(msg) {
@@ -1508,27 +1550,6 @@
     }
   }
 
-  function moveBoxToOpenAdmin() {
-    const box = document.getElementById("phDeliveryExtraCards");
-    if (!box) return;
-    const all = Array.from(document.querySelectorAll("div, section, aside, form"));
-    const panel = all.find(el => {
-      if (!el || el === box || box.contains(el) || el.contains(box)) return false;
-      const t = (el.textContent || "");
-      if (!t.includes("تحكم الأدمن") && !t.includes("لوحة الأدمن") && !t.includes("إخفاء اللوحة")) return false;
-      const s = window.getComputedStyle(el);
-      const r = el.getBoundingClientRect();
-      return s.display !== "none" && s.visibility !== "hidden" && r.height > 80;
-    });
-    if (panel && box.parentElement !== panel) {
-      box.classList.remove("ph-del-ext-wrap");
-      box.style.maxWidth = "100%";
-      box.style.margin = "12px 0 0 0";
-      box.style.padding = "0";
-      panel.appendChild(box);
-    }
-  }
-
   function syncUI() {
     const modeSel = document.getElementById("phDel2PlayMode");
     if (modeSel) modeSel.value = localStorage.getItem("ph_del2_schedule_mode") || "manual";
@@ -1652,8 +1673,7 @@
   }
 
   document.addEventListener("click", function() {
-    clearAnyFreeze();
-    setTimeout(moveBoxToOpenAdmin, 150);
+    setTimeout(syncCardsVisibilityAndPosition, 120);
   }, { passive: true });
 
   document.addEventListener("change", (e) => handleTimeField(e.target), true);
@@ -1664,9 +1684,9 @@
   }, true);
 
   function boot() {
-    clearAnyFreeze();
     syncUI();
     renderBanner();
+    syncCardsVisibilityAndPosition();
     if (localStorage.getItem(EP_KEY)) {
       setStatus("المزامنة السحابية جاهزة (اضغط جلب الآن للتحديث)");
     }
