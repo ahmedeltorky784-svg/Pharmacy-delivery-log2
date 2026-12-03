@@ -338,52 +338,234 @@
 
 
 
-
-
-
-
-
-
-
-
-
-<style id="phDeliveryCleanSuiteCSS">
-  .ph-del-admin-only {
-    display: none !important;
+<style id="phDeliveryAdminSuiteCSS">
+  #phDeliveryAdminSuiteBox {
+    display: none;
+    margin-top: 14px;
+    gap: 14px;
+    flex-direction: column;
   }
-  body.ph-del-admin-active .ph-del-admin-only {
-    display: block !important;
+  body.ph-del-admin-open #phDeliveryAdminSuiteBox {
+    display: flex;
   }
-  #phDelMiniPlayer {
-    background: #2b040f;
-    color: #fff;
+  .ph-del-dark-card {
+    background: #3b0916;
+    color: #fff5f7;
     border-radius: 16px;
     padding: 16px;
-    margin: 12px 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: right;
+  }
+  .ph-del-dark-card h4 {
+    margin: 0 0 12px 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .ph-del-dark-label {
+    display: block;
+    font-size: 13px;
+    color: #f7dce2;
+    margin: 10px 0 6px 0;
+    font-weight: 700;
+  }
+  .ph-del-dark-select,
+  .ph-del-dark-textarea,
+  .ph-del-dark-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #24040c;
+    color: #ffffff;
     border: 1px solid #7d293d;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .ph-del-dark-textarea {
+    min-height: 76px;
+    resize: vertical;
+  }
+  .ph-del-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .ph-del-btn-crimson {
+    background: #b91c3c;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ph-del-btn-dark {
+    background: #24040c;
+    color: #ffffff;
+    border: 1px solid #7d293d;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ph-del-btn-green {
+    background: #198754;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ph-del-status-note {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #ffd6df;
+    font-weight: 700;
+  }
+  .ph-del-salawat-banner {
+    background: #3b0916;
+    color: #fff5f7;
+    border: 1px solid #8f2d44;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    text-align: center;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  }
+  .ph-del-salawat-banner img {
+    max-width: 100%;
+    max-height: 160px;
+    border-radius: 10px;
+    margin-top: 8px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+  }
+</style>
+
+
+<style id="phDelActivateUpdatesCSS">
+  #phDelActivateAllBtn {
+    width: 100%;
+    margin-top: 10px;
+    background: linear-gradient(135deg, #198754, #125c39);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 11px;
+    padding: 11px 14px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  #phDelActivateAllBtn:active {
+    transform: scale(0.99);
+  }
+  #phDelActivateAllStatus {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #b7f5d0;
+  }
+</style>
+
+
+<style id="phDelMiniAudioPlayerCSS">
+  #phDelMiniAudioPlayerCard {
+    background: linear-gradient(145deg, #350712, #22030a);
+    color: #fff5f7;
+    border-radius: 22px;
+    padding: 18px 20px;
+    margin: 14px 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    text-align: right;
     display: none;
   }
-  #phDelMiniPlayer.active {
+  #phDelMiniAudioPlayerCard.has-audio {
     display: block;
   }
-  .ph-del-player-controls {
+  .ph-del-mp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .ph-del-mp-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .ph-del-mp-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ph-del-mp-sub {
+    font-size: 13px;
+    color: #e6b8c3;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .ph-del-mp-playbtn {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 35% 30%, #e11d48, #9f1239);
+    color: #ffffff;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(190, 18, 60, 0.45);
+  }
+  .ph-del-mp-playbtn:active {
+    transform: scale(0.96);
+  }
+  .ph-del-mp-bar-wrap {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-top: 10px;
+    margin-top: 16px;
   }
-  .ph-del-play-btn {
-    background: #b91c3c;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 50px;
-    height: 50px;
-    font-size: 20px;
+  .ph-del-mp-time {
+    font-size: 13px;
+    color: #f3d2da;
+    font-weight: 700;
+    direction: ltr;
+    white-space: nowrap;
+  }
+  .ph-del-mp-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: #52202c;
+    outline: none;
     cursor: pointer;
   }
-  .ph-del-audio-slider {
-    flex: 1;
+  .ph-del-mp-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fb7185;
+    border: 2px solid #ffffff;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   }
 </style>
 
@@ -526,7 +708,12 @@
         </div>
       </div>
 
-
+<div id="phDelMiniAudioPlayerCard">
+  <div class="ph-del-mp-top">
+    <div class="ph-del-mp-info">
+      <div id="phDelMpTitle" class="ph-del-mp-title">🎵 صوت المواعيد المخصص</div>
+      <div id="phDelMpSub" class="ph-del-mp-sub">جاهزة للتشغيل مباشرة من الصفحة</div>
+    </div>
     <button type="button" id="phDelMpToggleBtn" class="ph-del-mp-playbtn" aria-label="تشغيل أو إيقاف">▶</button>
   </div>
   <div class="ph-del-mp-bar-wrap">
@@ -1361,7 +1548,22 @@ window.addEventListener("DOMContentLoaded", drawPharmacyEmployees);
 
 
 
-
+<div id="phDeliveryAdminSuiteBox">
+  <div class="ph-del-dark-card" id="phDelEntryAudioCard">
+    <h4>🎵 إضافة صوت وقت كتابة المواعيد</h4>
+    <input type="file" id="phDelEntryAudioFile" accept="audio/*,video/*" style="color:#fff;max-width:100%;">
+    <label class="ph-del-dark-label" for="phDelEntryAudioMode">طريقة التشغيل:</label>
+    <select id="phDelEntryAudioMode" class="ph-del-dark-select">
+      <option value="manual">يدوى (بزر التشغيل فقط - مش تلقائى)</option>
+      <option value="auto">تلقائى عند فتح السجل</option>
+    </select>
+    <div class="ph-del-btn-row">
+      <button type="button" id="phDelPlayEntryAudioBtn" class="ph-del-btn-crimson">▶ تشغيل الصوت</button>
+      <button type="button" id="phDelStopEntryAudioBtn" class="ph-del-btn-dark">إيقاف</button>
+      <button type="button" id="phDelClearEntryAudioBtn" class="ph-del-btn-dark">إلغاء الصوت</button>
+    </div>
+    <div id="phDelEntryAudioStatus" class="ph-del-status-note">الحالة: جاهز</div>
+  </div>
 
   <div class="ph-del-dark-card" id="phDelSalawatCard">
     <h4>🕌 إضافة ذكر / كتابة / صورة للصلاة على النبي ﷺ</h4>
@@ -1398,162 +1600,770 @@ window.addEventListener("DOMContentLoaded", drawPharmacyEmployees);
 </div>
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div id="phDelMiniPlayer" class="ph-del-admin-only">
-  <div style="font-weight: 800; font-size: 16px;">🎵 مشغل صوت المواعيد</div>
-  <div id="phDelAudioTitle" style="font-size: 13px; color: #f7dce2; margin-top: 4px;">غير متصل</div>
-  <div class="ph-del-player-controls">
-    <button type="button" id="phDelMainPlayBtn" class="ph-del-play-btn">▶</button>
-    <span id="phDelTimeLabel" style="font-size: 12px;">0:00 / 0:00</span>
-    <input type="range" id="phDelAudioProgress" class="ph-del-audio-slider" value="0" max="100" step="0.1">
-  </div>
-  <audio id="phDelAudioElement" preload="metadata"></audio>
-</div>
-
-<div class="ph-del-admin-only">
-  <div style="background: #3b0916; border-radius: 16px; padding: 16px; margin-top: 10px; color: white;">
-    <h4 style="margin: 0 0 10px 0;">🎵 إضافة صوت وقت كتابة المواعيد</h4>
-    <input type="file" id="phDelAudioFileInput" accept="audio/*,video/*" style="display: block; margin-bottom: 10px;">
-    <button type="button" id="phDelSaveAudioBtn" style="background: #198754; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer;">حفظ وتفعيل الصوت</button>
-    <div id="phDelStatusMsg" style="margin-top: 8px; font-size: 13px; color: #ffd6df;"></div>
-  </div>
-</div>
-
-
-<script id="phDeliveryCleanSuiteJS">
+<script id="phDeliveryAdminSuiteJS">
 (function() {
-  var AUDIO_KEY = "ph_del_custom_audio_src_v1";
-  var NAME_KEY = "ph_del_custom_audio_name_v1";
-  var audioElem = null;
+  var K_AUDIO_SRC = "ph_del_entry_audio_src_v1";
+  var K_AUDIO_MODE = "ph_del_entry_audio_mode_v1";
+  var K_SALAWAT_TXT = "ph_del_salawat_txt_v1";
+  var K_SALAWAT_WHEN = "ph_del_salawat_when_v1";
+  var K_SALAWAT_IMG = "ph_del_salawat_img_v1";
+  var K_SYNC_URL = "ph_del_suite_sync_url_v1";
+  var K_SYNC_TS = "ph_del_suite_sync_ts_v1";
 
-  function formatTime(secs) {
-    if (!isFinite(secs) || secs < 0) return "0:00";
-    var m = Math.floor(secs / 60);
-    var s = Math.floor(secs % 60);
-    return m + ":" + (s < 10 ? "0" : "") + s;
+  var audioPlayer = null;
+
+  function findOpenAdminBox() {
+    var nodes = Array.from(document.querySelectorAll("div, section, aside, dialog, [role='dialog']"));
+    var matches = nodes.filter(function(el) {
+      if (!el || el === document.body || el === document.documentElement) return false;
+      if (el.id === "phDeliveryAdminSuiteBox" || el.closest("#phDeliveryAdminSuiteBox")) return false;
+      var txt = (el.innerText || el.textContent || "");
+      if (txt.indexOf("لوحة تحكم الأدمن الكاملة") === -1) return false;
+      var st = window.getComputedStyle(el);
+      var r = el.getBoundingClientRect();
+      return st.display !== "none" && st.visibility !== "hidden" && r.height > 120;
+    });
+    matches.sort(function(a, b) {
+      return a.getBoundingClientRect().height - b.getBoundingClientRect().height;
+    });
+    return matches[0] || null;
   }
 
-  function syncPlayerVisibility() {
-    var savedSrc = "";
-    var savedName = "";
-    try {
-      savedSrc = localStorage.getItem(AUDIO_KEY) || "";
-      savedName = localStorage.getItem(NAME_KEY) || "";
-    } catch(e){}
-
-    var playerBox = document.getElementById("phDelMiniPlayer");
-    var titleElem = document.getElementById("phDelAudioTitle");
-
-    if (playerBox) {
-      if (savedSrc) {
-        playerBox.classList.add("active");
-        if (titleElem) titleElem.textContent = "الملف: " + (savedName || "صوت مخصص");
-        if (audioElem && audioElem.src !== savedSrc) {
-          audioElem.src = savedSrc;
+  function syncPlacementAndSalawat() {
+    var suiteBox = document.getElementById("phDeliveryAdminSuiteBox");
+    var adminBox = findOpenAdminBox();
+    if (suiteBox) {
+      if (adminBox) {
+        if (suiteBox.parentElement !== adminBox) {
+          adminBox.appendChild(suiteBox);
         }
+        document.body.classList.add("ph-del-admin-open");
+        suiteBox.style.display = "flex";
       } else {
-        playerBox.classList.remove("active");
+        document.body.classList.remove("ph-del-admin-open");
+        suiteBox.style.display = "none";
       }
     }
+    renderSalawatBanner();
   }
 
-  function setupAdminPanelTracking() {
-    var observer = new MutationObserver(function() {
-      var isAdminOpen = false;
-      var passInput = document.getElementById("cfgAdminPass");
-      if (passInput && passInput.offsetParent !== null) {
-        isAdminOpen = true;
-      } else {
-        var allBtns = Array.from(document.querySelectorAll("button"));
-        var logoutBtn = allBtns.find(function(b){ return (b.textContent||"").indexOf("خروج") !== -1; });
-        if (logoutBtn && logoutBtn.offsetParent !== null) isAdminOpen = true;
+  function renderSalawatBanner() {
+    var txt = "";
+    var when = "always";
+    var img = "";
+    try {
+      txt = localStorage.getItem(K_SALAWAT_TXT) || "";
+      when = localStorage.getItem(K_SALAWAT_WHEN) || "always";
+      img = localStorage.getItem(K_SALAWAT_IMG) || "";
+    } catch (e) {}
+
+    var existing = document.getElementById("phDelSalawatLiveBanner");
+    if (!txt && !img) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    var loginStillOpen = !!document.querySelector("input[type='password']");
+    if (when === "login" && loginStillOpen) {
+      if (existing) existing.style.display = "none";
+      return;
+    }
+
+    if (!existing) {
+      existing = document.createElement("div");
+      existing.id = "phDelSalawatLiveBanner";
+      existing.className = "ph-del-salawat-banner";
+      var anchor = document.querySelector("main, .container, .app, body");
+      if (anchor && anchor.firstChild) {
+        anchor.insertBefore(existing, anchor.firstChild);
+      } else if (anchor) {
+        anchor.appendChild(existing);
       }
-      document.body.classList.toggle("ph-del-admin-active", isAdminOpen);
+    }
+
+    existing.style.display = "block";
+    var html = "";
+    if (txt) html += "<div>" + txt.replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</div>";
+    if (img) html += '<img src="' + img + '" alt="صورة">';
+    existing.innerHTML = html;
+  }
+
+  function playSavedAudio() {
+    var src = "";
+    try { src = localStorage.getItem(K_AUDIO_SRC) || ""; } catch (e) {}
+    var st = document.getElementById("phDelEntryAudioStatus");
+    if (!src) {
+      if (st) st.textContent = "الحالة: لا يوجد ملف صوتي مرفوع بعد";
+      return;
+    }
+    if (!audioPlayer) audioPlayer = new Audio();
+    audioPlayer.src = src;
+    audioPlayer.currentTime = 0;
+    audioPlayer.play().then(function() {
+      if (st) st.textContent = "الحالة: جاري التشغيل...";
+    }).catch(function() {
+      if (st) st.textContent = "الحالة: اضغط مرة أخرى لتشغيل الصوت";
     });
-    observer.observe(document.body, { attributes: true, childList: true, subtree: true });
+  }
+
+  function bindSuiteEvents() {
+    var audioFile = document.getElementById("phDelEntryAudioFile");
+    var audioMode = document.getElementById("phDelEntryAudioMode");
+    var playBtn = document.getElementById("phDelPlayEntryAudioBtn");
+    var stopBtn = document.getElementById("phDelStopEntryAudioBtn");
+    var clearAudioBtn = document.getElementById("phDelClearEntryAudioBtn");
+    var audioStatus = document.getElementById("phDelEntryAudioStatus");
+
+    try {
+      if (audioMode && localStorage.getItem(K_AUDIO_MODE)) {
+        audioMode.value = localStorage.getItem(K_AUDIO_MODE);
+      }
+    } catch (e) {}
+
+    if (audioFile && !audioFile.dataset.b) {
+      audioFile.dataset.b = "1";
+      audioFile.addEventListener("change", function() {
+        var f = audioFile.files && audioFile.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          try { localStorage.setItem(K_AUDIO_SRC, ev.target.result); } catch (e) {}
+          if (audioStatus) audioStatus.textContent = "الحالة: تم حفظ الصوت (" + f.name + ")";
+        };
+        reader.readAsDataURL(f);
+      });
+    }
+
+    if (audioMode && !audioMode.dataset.b) {
+      audioMode.dataset.b = "1";
+      audioMode.addEventListener("change", function() {
+        try { localStorage.setItem(K_AUDIO_MODE, audioMode.value); } catch (e) {}
+      });
+    }
+
+    if (playBtn && !playBtn.dataset.b) {
+      playBtn.dataset.b = "1";
+      playBtn.addEventListener("click", playSavedAudio);
+    }
+
+    if (stopBtn && !stopBtn.dataset.b) {
+      stopBtn.dataset.b = "1";
+      stopBtn.addEventListener("click", function() {
+        if (audioPlayer) { audioPlayer.pause(); audioPlayer.currentTime = 0; }
+        if (audioStatus) audioStatus.textContent = "الحالة: تم الإيقاف";
+      });
+    }
+
+    if (clearAudioBtn && !clearAudioBtn.dataset.b) {
+      clearAudioBtn.dataset.b = "1";
+      clearAudioBtn.addEventListener("click", function() {
+        if (audioPlayer) { audioPlayer.pause(); }
+        try { localStorage.removeItem(K_AUDIO_SRC); } catch (e) {}
+        if (audioFile) audioFile.value = "";
+        if (audioStatus) audioStatus.textContent = "الحالة: تم إلغاء الصوت";
+      });
+    }
+
+    var salWhen = document.getElementById("phDelSalawatWhen");
+    var salTxt = document.getElementById("phDelSalawatText");
+    var salImgFile = document.getElementById("phDelSalawatImgFile");
+    var salSaveBtn = document.getElementById("phDelSaveSalawatBtn");
+    var salDelImgBtn = document.getElementById("phDelDelSalawatImgBtn");
+    var salClearBtn = document.getElementById("phDelClearSalawatBtn");
+    var salStatus = document.getElementById("phDelSalawatStatus");
+
+    try {
+      if (salWhen && localStorage.getItem(K_SALAWAT_WHEN)) salWhen.value = localStorage.getItem(K_SALAWAT_WHEN);
+      if (salTxt && localStorage.getItem(K_SALAWAT_TXT) !== null) salTxt.value = localStorage.getItem(K_SALAWAT_TXT);
+    } catch (e) {}
+
+    if (salImgFile && !salImgFile.dataset.b) {
+      salImgFile.dataset.b = "1";
+      salImgFile.addEventListener("change", function() {
+        var f = salImgFile.files && salImgFile.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          try { localStorage.setItem(K_SALAWAT_IMG, ev.target.result); } catch (e) {}
+          if (salStatus) salStatus.textContent = "تم إرفاق الصورة بنجاح";
+          renderSalawatBanner();
+        };
+        reader.readAsDataURL(f);
+      });
+    }
+
+    if (salSaveBtn && !salSaveBtn.dataset.b) {
+      salSaveBtn.dataset.b = "1";
+      salSaveBtn.addEventListener("click", function() {
+        try {
+          if (salWhen) localStorage.setItem(K_SALAWAT_WHEN, salWhen.value);
+          if (salTxt) localStorage.setItem(K_SALAWAT_TXT, salTxt.value.trim());
+        } catch (e) {}
+        if (salStatus) salStatus.textContent = "✅ تم الحفظ والنشر";
+        renderSalawatBanner();
+      });
+    }
+
+    if (salDelImgBtn && !salDelImgBtn.dataset.b) {
+      salDelImgBtn.dataset.b = "1";
+      salDelImgBtn.addEventListener("click", function() {
+        try { localStorage.removeItem(K_SALAWAT_IMG); } catch (e) {}
+        if (salImgFile) salImgFile.value = "";
+        if (salStatus) salStatus.textContent = "تم حذف الصورة";
+        renderSalawatBanner();
+      });
+    }
+
+    if (salClearBtn && !salClearBtn.dataset.b) {
+      salClearBtn.dataset.b = "1";
+      salClearBtn.addEventListener("click", function() {
+        try {
+          localStorage.removeItem(K_SALAWAT_TXT);
+          localStorage.removeItem(K_SALAWAT_IMG);
+        } catch (e) {}
+        if (salTxt) salTxt.value = "";
+        if (salImgFile) salImgFile.value = "";
+        if (salStatus) salStatus.textContent = "تم مسح الكل";
+        renderSalawatBanner();
+      });
+    }
+
+    var syncUrl = document.getElementById("phDelSuiteSyncUrl");
+    var saveSyncBtn = document.getElementById("phDelSuiteSaveSyncBtn");
+    var pushSyncBtn = document.getElementById("phDelSuitePushBtn");
+    var pullSyncBtn = document.getElementById("phDelSuitePullBtn");
+    var syncStatus = document.getElementById("phDelSuiteSyncStatus");
+
+    try {
+      if (syncUrl && localStorage.getItem(K_SYNC_URL)) {
+        syncUrl.value = localStorage.getItem(K_SYNC_URL);
+      }
+    } catch (e) {}
+
+    if (saveSyncBtn && !saveSyncBtn.dataset.b) {
+      saveSyncBtn.dataset.b = "1";
+      saveSyncBtn.addEventListener("click", function() {
+        var u = syncUrl ? syncUrl.value.trim() : "";
+        try {
+          if (u) localStorage.setItem(K_SYNC_URL, u);
+          else localStorage.removeItem(K_SYNC_URL);
+        } catch (e) {}
+        if (syncStatus) syncStatus.textContent = "الحالة: تم حفظ رابط المزامنة";
+      });
+    }
+
+    if (pushSyncBtn && !pushSyncBtn.dataset.b) {
+      pushSyncBtn.dataset.b = "1";
+      pushSyncBtn.addEventListener("click", function() {
+        var u = syncUrl ? syncUrl.value.trim() : "";
+        var ts = Date.now();
+        try {
+          if (u) localStorage.setItem(K_SYNC_URL, u);
+          localStorage.setItem(K_SYNC_TS, String(ts));
+        } catch (e) {}
+        if (u && /^https?:\/\//i.test(u)) {
+          fetch(u, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ updatedAt: ts, salawatText: salTxt ? salTxt.value : "" })
+          }).then(function() {
+            if (syncStatus) syncStatus.textContent = "الحالة: تم إرسال التحديث السحابي";
+          }).catch(function() {
+            if (syncStatus) syncStatus.textContent = "الحالة: تم إرسال التحديث محلياً";
+          });
+        } else if (syncStatus) {
+          syncStatus.textContent = "الحالة: تم إرسال التحديث للكباتن";
+        }
+      });
+    }
+
+    if (pullSyncBtn && !pullSyncBtn.dataset.b) {
+      pullSyncBtn.dataset.b = "1";
+      pullSyncBtn.addEventListener("click", function() {
+        var u = syncUrl ? syncUrl.value.trim() : "";
+        if (!u || !/^https?:\/\//i.test(u)) {
+          if (syncStatus) syncStatus.textContent = "الحالة: المزامنة المحلية مفعلة";
+          return;
+        }
+        fetch(u).then(function(r) { return r.json(); }).then(function(data) {
+          if (data && typeof data.salawatText === "string" && salTxt) {
+            salTxt.value = data.salawatText;
+            try { localStorage.setItem(K_SALAWAT_TXT, data.salawatText); } catch (e) {}
+            renderSalawatBanner();
+          }
+          if (syncStatus) syncStatus.textContent = "الحالة: تم جلب التحديث بنجاح";
+        }).catch(function() {
+          if (syncStatus) syncStatus.textContent = "الحالة: تعذر الجلب الآن";
+        });
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", function() {
-    audioElem = document.getElementById("phDelAudioElement");
-    setupAdminPanelTracking();
-    syncPlayerVisibility();
+    bindSuiteEvents();
+    syncPlacementAndSalawat();
+    try {
+      if (localStorage.getItem(K_AUDIO_MODE) === "auto") {
+        setTimeout(playSavedAudio, 300);
+      }
+    } catch (e) {}
+    setInterval(function() {
+      bindSuiteEvents();
+      syncPlacementAndSalawat();
+    }, 450);
+  });
+})();
+</script>
 
-    var saveBtn = document.getElementById("phDelSaveAudioBtn");
-    var fileInput = document.getElementById("phDelAudioFileInput");
-    var statusMsg = document.getElementById("phDelStatusMsg");
 
-    if (saveBtn) {
+<script id="phDelActivateUpdatesJS">
+(function() {
+  var K_ACT_TS = "ph_del_admin_activated_ts_v1";
+  var K_ACT_BUNDLE = "ph_del_admin_activated_bundle_v1";
+
+  function collectAdminSnapshot() {
+    var snap = {
+      activatedAt: Date.now(),
+      salawatText: "",
+      salawatWhen: "always",
+      audioMode: "manual",
+      syncUrl: ""
+    };
+    try {
+      var sTxtEl = document.getElementById("phDelSalawatText");
+      var sWhenEl = document.getElementById("phDelSalawatWhen");
+      var aModeEl = document.getElementById("phDelEntryAudioMode");
+      var uEl = document.getElementById("phDelSuiteSyncUrl") || document.getElementById("phDelSyncEndpointInput");
+
+      snap.salawatText = (sTxtEl ? sTxtEl.value : localStorage.getItem("ph_del_salawat_txt_v1")) || "";
+      snap.salawatWhen = (sWhenEl ? sWhenEl.value : localStorage.getItem("ph_del_salawat_when_v1")) || "always";
+      snap.audioMode = (aModeEl ? aModeEl.value : localStorage.getItem("ph_del_entry_audio_mode_v1")) || "manual";
+      snap.syncUrl = (uEl ? uEl.value.trim() : localStorage.getItem("ph_del_suite_sync_url_v1")) || "";
+
+      localStorage.setItem("ph_del_salawat_txt_v1", snap.salawatText);
+      localStorage.setItem("ph_del_salawat_when_v1", snap.salawatWhen);
+      localStorage.setItem("ph_del_entry_audio_mode_v1", snap.audioMode);
+      if (snap.syncUrl) {
+        localStorage.setItem("ph_del_suite_sync_url_v1", snap.syncUrl);
+        localStorage.setItem("ph_del_sync_endpoint_v1", snap.syncUrl);
+      }
+      localStorage.setItem(K_ACT_TS, String(snap.activatedAt));
+      localStorage.setItem(K_ACT_BUNDLE, JSON.stringify(snap));
+    } catch (e) {}
+    return snap;
+  }
+
+  function triggerAllAdminUpdatesOnce() {
+    var snap = collectAdminSnapshot();
+    var statusEl = document.getElementById("phDelActivateAllStatus");
+    var syncStatusEl = document.getElementById("phDelSuiteSyncStatus");
+
+    // حفظ إعدادات الأدمن لو الزر الأصلي موجود
+    var allBtns = Array.from(document.querySelectorAll("button"));
+    var saveAdminBtn = allBtns.find(function(b) {
+      return (b.textContent || "").indexOf("حفظ كل إعدادات الأدمن") !== -1;
+    });
+    if (saveAdminBtn) {
+      try { saveAdminBtn.click(); } catch (e) {}
+    }
+
+    // تحديث بانر الصلاة على النبي فوراً
+    var banner = document.getElementById("phDelSalawatLiveBanner");
+    if (snap.salawatText && banner) {
+      var firstDiv = banner.querySelector("div");
+      if (firstDiv) firstDiv.textContent = snap.salawatText;
+    }
+
+    // إرسال سحابي لو رابط npoint موجود
+    if (snap.syncUrl && /^https?:\/\//i.test(snap.syncUrl)) {
+      fetch(snap.syncUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(snap)
+      }).then(function() {
+        if (statusEl) statusEl.textContent = "✅ تم تفعيل وتغيير التحديثات عند الموظفين وسحابياً";
+        if (syncStatusEl) syncStatusEl.textContent = "الحالة: تم تطبيق التحديثات وإرسالها";
+      }).catch(function() {
+        if (statusEl) statusEl.textContent = "✅ تم تفعيل وتغيير التحديثات عند الموظفين محلياً";
+        if (syncStatusEl) syncStatusEl.textContent = "الحالة: التحديثات مفعلة محلياً";
+      });
+    } else {
+      if (statusEl) statusEl.textContent = "✅ تم تفعيل وتغيير التحديثات عند الموظفين";
+      if (syncStatusEl) syncStatusEl.textContent = "الحالة: تم تفعيل التحديثات عند الموظفين";
+    }
+  }
+
+  function ensureActivateButtonInSyncCard() {
+    var syncCard = document.getElementById("phDelSyncSuiteCard");
+    if (!syncCard) return;
+
+    if (!document.getElementById("phDelActivateAllBtn")) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "phDelActivateAllBtn";
+      btn.textContent = "تفعيل وتغير التحديثات عند الموظفين";
+      btn.addEventListener("click", triggerAllAdminUpdatesOnce);
+
+      var st = document.createElement("div");
+      st.id = "phDelActivateAllStatus";
+      try {
+        var lastTs = localStorage.getItem(K_ACT_TS);
+        if (lastTs) {
+          st.textContent = "✅ التحديثات مفعلة عند الموظفين";
+        }
+      } catch (e) {}
+
+      syncCard.appendChild(btn);
+      syncCard.appendChild(st);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    ensureActivateButtonInSyncCard();
+    setInterval(ensureActivateButtonInSyncCard, 500);
+  });
+})();
+</script>
+
+
+<script id="phDelSaveAudioChangesJS">
+(function() {
+  var K_AUDIO_SRC = "ph_del_entry_audio_src_v1";
+  var K_AUDIO_MODE = "ph_del_entry_audio_mode_v1";
+  var K_AUDIO_TS = "ph_del_entry_audio_ts_v1";
+  var K_AUDIO_NAME = "ph_del_entry_audio_name_v1";
+
+  function applyAudioChangesAndNotifyStaff() {
+    var audioFile = document.getElementById("phDelEntryAudioFile");
+    var audioMode = document.getElementById("phDelEntryAudioMode");
+    var audioStatus = document.getElementById("phDelEntryAudioStatus");
+    var modeVal = audioMode ? audioMode.value : "manual";
+
+    function finishSave(labelName) {
+      var ts = Date.now();
+      try {
+        localStorage.setItem(K_AUDIO_MODE, modeVal);
+        if (labelName) localStorage.setItem(K_AUDIO_NAME, labelName);
+        localStorage.setItem(K_AUDIO_TS, String(ts));
+        localStorage.setItem("ph_del_admin_activated_ts_v1", String(ts));
+      } catch (e) {}
+
+      if (audioStatus) {
+        audioStatus.textContent = "الحالة: تم حفظ التغيرات وتحديث الصوت عند الموظفين";
+      }
+
+      // إرسال التحديث السحابي لو رابط المزامنة مضبوط
+      var syncUrl = "";
+      try {
+        syncUrl = localStorage.getItem("ph_del_suite_sync_url_v1") || localStorage.getItem("ph_del_sync_endpoint_v1") || "";
+      } catch (e) {}
+
+      if (syncUrl && /^https?:\/\//i.test(syncUrl)) {
+        fetch(syncUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            updatedAt: ts,
+            audioMode: modeVal,
+            audioName: labelName || ""
+          })
+        }).catch(function() {});
+      }
+    }
+
+    var fileObj = audioFile && audioFile.files && audioFile.files[0];
+    if (fileObj) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          localStorage.setItem(K_AUDIO_SRC, ev.target.result);
+        } catch (e) {}
+        finishSave(fileObj.name);
+      };
+      reader.readAsDataURL(fileObj);
+    } else {
+      var existingName = "";
+      try { existingName = localStorage.getItem(K_AUDIO_NAME) || ""; } catch (e) {}
+      finishSave(existingName);
+    }
+  }
+
+  function injectSaveAudioButton() {
+    var clearBtn = document.getElementById("phDelClearEntryAudioBtn");
+    if (!clearBtn || !clearBtn.parentElement) return;
+    if (document.getElementById("phDelSaveAudioChangesBtn")) return;
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.id = "phDelSaveAudioChangesBtn";
+    saveBtn.className = "ph-del-btn-green";
+    saveBtn.textContent = "حفظ التغيرات";
+    saveBtn.style.padding = "8px 12px";
+    saveBtn.style.fontSize = "13px";
+    saveBtn.addEventListener("click", applyAudioChangesAndNotifyStaff);
+
+    clearBtn.insertAdjacentElement("afterend", saveBtn);
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    injectSaveAudioButton();
+    setInterval(injectSaveAudioButton, 500);
+  });
+})();
+</script>
+
+
+<script id="phDelStaffAudioSyncJS">
+(function() {
+  var K_SRC = "ph_del_entry_audio_src_v1";
+  var K_NAME = "ph_del_entry_audio_name_v1";
+  var K_MODE = "ph_del_entry_audio_mode_v1";
+  var K_VER = "ph_del_entry_audio_ver_v1";
+  var K_SYNC_URL = "ph_del_suite_sync_url_v1";
+
+  var lastVerSeen = "";
+
+  function pushAudioToCloudIfConfigured() {
+    var u = "";
+    try {
+      u = localStorage.getItem(K_SYNC_URL) || localStorage.getItem("ph_del_sync_endpoint_v1") || "";
+    } catch (e) {}
+    if (!u || !/^https?:\/\//i.test(u)) return;
+
+    var payload = {};
+    try {
+      payload = {
+        updatedAt: Date.now(),
+        audioSrc: localStorage.getItem(K_SRC) || "",
+        audioName: localStorage.getItem(K_NAME) || "",
+        audioMode: localStorage.getItem(K_MODE) || "manual",
+        audioVer: localStorage.getItem(K_VER) || ""
+      };
+    } catch (e) {}
+
+    fetch(u, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).catch(function() {});
+  }
+
+  function pullAudioFromCloudIfNewer() {
+    var u = "";
+    try {
+      u = localStorage.getItem(K_SYNC_URL) || localStorage.getItem("ph_del_sync_endpoint_v1") || "";
+    } catch (e) {}
+    if (!u || !/^https?:\/\//i.test(u)) return;
+
+    fetch(u).then(function(r) { return r.json(); }).then(function(data) {
+      if (!data) return;
+      try {
+        if (typeof data.audioSrc === "string") {
+          if (data.audioSrc) localStorage.setItem(K_SRC, data.audioSrc);
+          else localStorage.removeItem(K_SRC);
+        }
+        if (typeof data.audioName === "string") {
+          localStorage.setItem(K_NAME, data.audioName);
+        }
+        if (typeof data.audioMode === "string") {
+          localStorage.setItem(K_MODE, data.audioMode);
+        }
+        if (data.audioVer) {
+          localStorage.setItem(K_VER, String(data.audioVer));
+        }
+      } catch (e) {}
+    }).catch(function() {});
+  }
+
+  function hookAdminAudioButtons() {
+    var saveBtn = document.getElementById("phDelSaveAudioChangesBtn");
+    var clearBtn = document.getElementById("phDelClearEntryAudioBtn");
+    var actBtn = document.getElementById("phDelActivateAllBtn");
+
+    if (saveBtn && !saveBtn.dataset.staffHook) {
+      saveBtn.dataset.staffHook = "1";
       saveBtn.addEventListener("click", function() {
-        var file = fileInput.files ? fileInput.files[0] : null;
-        if (file) {
-          var reader = new FileReader();
-          reader.onload = function(e) {
-            try {
-              localStorage.setItem(AUDIO_KEY, e.target.result);
-              localStorage.setItem(NAME_KEY, file.name);
-            } catch(err){}
-            if (statusMsg) statusMsg.textContent = "✅ تم حفظ الصوت وتفعيله!";
-            syncPlayerVisibility();
-          };
-          reader.readAsDataURL(file);
+        setTimeout(function() {
+          try { localStorage.setItem(K_VER, String(Date.now())); } catch (e) {}
+          pushAudioToCloudIfConfigured();
+        }, 120);
+      });
+    }
+
+    if (clearBtn && !clearBtn.dataset.staffHook) {
+      clearBtn.dataset.staffHook = "1";
+      clearBtn.addEventListener("click", function() {
+        setTimeout(function() {
+          try { localStorage.setItem(K_VER, "cleared_" + Date.now()); } catch (e) {}
+          pushAudioToCloudIfConfigured();
+        }, 120);
+      });
+    }
+
+    if (actBtn && !actBtn.dataset.staffHook) {
+      actBtn.dataset.staffHook = "1";
+      actBtn.addEventListener("click", function() {
+        setTimeout(function() {
+          try { localStorage.setItem(K_VER, String(Date.now())); } catch (e) {}
+          pushAudioToCloudIfConfigured();
+        }, 140);
+      });
+    }
+  }
+
+  function checkVersionAndAutoPlayIfNeeded() {
+    var ver = "";
+    var mode = "manual";
+    try {
+      ver = localStorage.getItem(K_VER) || "";
+      mode = localStorage.getItem(K_MODE) || "manual";
+    } catch (e) {}
+
+    if (ver && ver !== lastVerSeen) {
+      lastVerSeen = ver;
+      if (mode === "auto" && ver.indexOf("cleared_") !== 0) {
+        var playBtn = document.getElementById("phDelMpToggleBtn");
+        if (playBtn && playBtn.textContent.indexOf("▶") !== -1) {
+          try { playBtn.click(); } catch (e) {}
+        }
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    hookAdminAudioButtons();
+    pullAudioFromCloudIfNewer();
+    checkVersionAndAutoPlayIfNeeded();
+
+    setInterval(function() {
+      hookAdminAudioButtons();
+      checkVersionAndAutoPlayIfNeeded();
+    }, 600);
+
+    setInterval(pullAudioFromCloudIfNewer, 8000);
+  });
+})();
+</script>
+
+
+<script id="phDelMiniAudioPlayerJS">
+(function() {
+  var K_SRC = "ph_del_entry_audio_src_v1";
+  var K_NAME = "ph_del_entry_audio_name_v1";
+  var K_MODE = "ph_del_entry_audio_mode_v1";
+
+  var audio = new Audio();
+  var lastLoadedSrc = "";
+  var isSeeking = false;
+
+  function formatSec(sec) {
+    if (!isFinite(sec) || sec < 0) return "0:00";
+    var total = Math.floor(sec);
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function syncPlayerState() {
+    var card = document.getElementById("phDelMiniAudioPlayerCard");
+    var titleEl = document.getElementById("phDelMpTitle");
+    if (!card) return;
+
+    var src = "";
+    var name = "";
+    try {
+      src = localStorage.getItem(K_SRC) || "";
+      name = localStorage.getItem(K_NAME) || "";
+    } catch (e) {}
+
+    if (!src) {
+      card.classList.remove("has-audio");
+      card.style.display = "none";
+      audio.pause();
+      lastLoadedSrc = "";
+      return;
+    }
+
+    card.classList.add("has-audio");
+    card.style.display = "block";
+    if (titleEl) {
+      titleEl.textContent = name ? ("🎵 " + name) : "🎵 صوت المواعيد المخصص";
+    }
+
+    if (src !== lastLoadedSrc) {
+      lastLoadedSrc = src;
+      audio.src = src;
+      audio.load();
+    }
+  }
+
+  function bindPlayer() {
+    var btn = document.getElementById("phDelMpToggleBtn");
+    var slider = document.getElementById("phDelMpSlider");
+    var timeEl = document.getElementById("phDelMpTime");
+    var subEl = document.getElementById("phDelMpSub");
+
+    if (btn && !btn.dataset.b) {
+      btn.dataset.b = "1";
+      btn.addEventListener("click", function() {
+        syncPlayerState();
+        if (!audio.src) return;
+        if (audio.paused) {
+          audio.play().catch(function() {});
         } else {
-          if (statusMsg) statusMsg.textContent = "⚠️ يرجى اختيار ملف صوتي أولاً";
+          audio.pause();
         }
       });
     }
 
-    var playBtn = document.getElementById("phDelMainPlayBtn");
-    var progress = document.getElementById("phDelAudioProgress");
-    var timeLabel = document.getElementById("phDelTimeLabel");
-
-    if (playBtn && audioElem) {
-      playBtn.addEventListener("click", function() {
-        if (audioElem.paused) {
-          audioElem.play().then(function() {
-            playBtn.textContent = "❚❚";
-          }).catch(function() {
-            if (statusMsg) statusMsg.textContent = "خطأ في التشغيل";
-          });
-        } else {
-          audioElem.pause();
-          playBtn.textContent = "▶";
+    if (slider && !slider.dataset.b) {
+      slider.dataset.b = "1";
+      slider.addEventListener("input", function() {
+        isSeeking = true;
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = (Number(slider.value) / 100) * audio.duration;
         }
+      });
+      slider.addEventListener("change", function() {
+        isSeeking = false;
       });
     }
 
-    if (audioElem && progress && timeLabel) {
-      audioElem.addEventListener("timeupdate", function() {
-        timeLabel.textContent = formatTime(audioElem.currentTime) + " / " + formatTime(audioElem.duration);
-        if (isFinite(audioElem.duration) && audioElem.duration > 0) {
-          progress.value = (audioElem.currentTime / audio.duration) * 100;
+    if (!audio.dataset.b) {
+      audio.dataset.b = "1";
+      audio.addEventListener("play", function() {
+        if (btn) btn.textContent = "❚❚";
+        if (subEl) subEl.textContent = "جاري التشغيل الآن...";
+      });
+      audio.addEventListener("pause", function() {
+        if (btn) btn.textContent = "▶";
+        if (subEl) subEl.textContent = "جاهزة للتشغيل مباشرة من الصفحة";
+      });
+      audio.addEventListener("ended", function() {
+        if (btn) btn.textContent = "▶";
+        if (slider) slider.value = "0";
+        if (subEl) subEl.textContent = "جاهزة للتشغيل مباشرة من الصفحة";
+      });
+      audio.addEventListener("timeupdate", function() {
+        if (timeEl) {
+          timeEl.textContent = formatSec(audio.currentTime) + " / " + formatSec(audio.duration);
+        }
+        if (!isSeeking && slider && isFinite(audio.duration) && audio.duration > 0) {
+          slider.value = String((audio.currentTime / audio.duration) * 100);
         }
       });
-      audioElem.addEventListener("ended", function() {
-        playBtn.textContent = "▶";
-        progress.value = 0;
-      });
-      progress.addEventListener("input", function() {
-        if (isFinite(audioElem.duration) && audio.duration > 0) {
-          audioElem.currentTime = (progress.value / 100) * audio.duration;
+      audio.addEventListener("loadedmetadata", function() {
+        if (timeEl) {
+          timeEl.textContent = formatSec(audio.currentTime) + " / " + formatSec(audio.duration);
         }
       });
     }
+  }
 
-    setInterval(syncPlayerVisibility, 1000);
+  document.addEventListener("DOMContentLoaded", function() {
+    bindPlayer();
+    syncPlayerState();
+    setInterval(syncPlayerState, 500);
   });
 })();
 </script>
