@@ -1256,8 +1256,8 @@
           <td>${d}</td>
           <td>${wName}</td>
           <td>${dateStr}</td>
-          <td><button type="button" class="time-pill" ${rec.locked ? "disabled" : ""} onclick="openTimeModal(${d}, 'in')">${formatTimeLabel(entry.inTime)}</button></td>
-          <td><button type="button" class="time-pill" ${rec.locked ? "disabled" : ""} onclick="openTimeModal(${d}, 'out')">${formatTimeLabel(entry.outTime)}</button></td>
+          <td>${renderInlineTimeSelects(d, 'in', entry.inTime, rec.locked)}</td>
+          <td>${renderInlineTimeSelects(d, 'out', entry.outTime, rec.locked)}</td>
           <td style="font-weight:bold;color:var(--burgundy);">${dayNetLabel}</td>
         `;
         tbody.appendChild(tr);
@@ -1277,6 +1277,56 @@
         document.getElementById("estPayText").textContent =
           "الإجمالي التقديري: يُحسب عند إدخال قيمة الساعة";
       }
+    }
+
+    
+    function renderInlineTimeSelects(day, field, t, locked) {
+      const hVal = t && t.hour ? Number(t.hour) : "";
+      const mVal = t && typeof t.min === "number" ? Number(t.min) : 0;
+      const pVal = t && t.period ? t.period : "ص";
+      const dis = locked ? "disabled" : "";
+      let hOpts = '<option value="">س</option>';
+      for (let h = 1; h <= 12; h++) {
+        hOpts += `<option value="${h}" ${hVal === h ? "selected" : ""}>${String(h).padStart(2, "0")}</option>`;
+      }
+      const mins = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+      let mOpts = "";
+      for (const m of mins) {
+        mOpts += `<option value="${m}" ${mVal === m ? "selected" : ""}>${String(m).padStart(2, "0")}</option>`;
+      }
+      const pOpts = `<option value="ص" ${pVal === "ص" ? "selected" : ""}>ص</option><option value="م" ${pVal === "م" ? "selected" : ""}>م</option>`;
+      return `<div class="inline-time-box" style="display:inline-flex;align-items:center;gap:3px;direction:ltr;">
+        <select ${dis} aria-label="ساعة" onchange="onInlineTimeChange(${day}, '${field}')" id="t_h_${field}_${day}" style="padding:4px 3px;border-radius:8px;border:1px solid #d5c9ce;background:#fff;font-weight:700;">${hOpts}</select>
+        <span style="font-weight:700;">:</span>
+        <select ${dis} aria-label="دقيقة" onchange="onInlineTimeChange(${day}, '${field}')" id="t_m_${field}_${day}" style="padding:4px 3px;border-radius:8px;border:1px solid #d5c9ce;background:#fff;font-weight:700;">${mOpts}</select>
+        <select ${dis} aria-label="فترة" onchange="onInlineTimeChange(${day}, '${field}')" id="t_p_${field}_${day}" style="padding:4px 3px;border-radius:8px;border:1px solid #d5c9ce;background:#fff;font-weight:700;">${pOpts}</select>
+      </div>`;
+    }
+
+    function onInlineTimeChange(day, field) {
+      const year = parseInt(document.getElementById("yearSelect").value, 10);
+      const month = parseInt(document.getElementById("monthSelect").value, 10);
+      const hEl = document.getElementById(`t_h_${field}_${day}`);
+      const mEl = document.getElementById(`t_m_${field}_${day}`);
+      const pEl = document.getElementById(`t_p_${field}_${day}`);
+      const store = loadStore();
+      const key = getMonthKey(activeCourierId, year, month);
+      if (!store[key]) store[key] = { days: {}, expenses: 0, notes: "", locked: false };
+      if (!store[key].days[day]) store[key].days[day] = { inTime: null, outTime: null };
+      if (!hEl.value) {
+        if (field === "in") store[key].days[day].inTime = null;
+        else store[key].days[day].outTime = null;
+      } else {
+        const val = {
+          hour: parseInt(hEl.value, 10),
+          min: parseInt(mEl.value, 10) || 0,
+          period: pEl.value === "م" ? "م" : "ص"
+        };
+        if (field === "in") store[key].days[day].inTime = val;
+        else store[key].days[day].outTime = val;
+      }
+      saveStore(store);
+      renderAll();
     }
 
     function openTimeModal(day, field) {
