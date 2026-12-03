@@ -1677,7 +1677,10 @@
 </script>
 
 
-<script id="phStrictAdminPanelOnlyJS">
+
+
+
+<script id="phHideOnLoginDeliveryJS">
 (function() {
   const DEFAULT_TEXT = "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
   const KEYS = [
@@ -1693,7 +1696,7 @@
   let player = null;
   let lastPlayed = 0;
 
-  function isReallyShown(el) {
+  function isShown(el) {
     if (!el) return false;
     let cur = el;
     while (cur && cur !== document.documentElement) {
@@ -1704,29 +1707,45 @@
       cur = cur.parentElement;
     }
     const r = el.getBoundingClientRect();
-    return r.width > 40 && r.height > 40;
+    return r.width > 0 && r.height > 0;
   }
 
-  function findExactAdminPanel() {
+  function hasActiveLoginPrompt() {
+    const hasPwd = Array.from(document.querySelectorAll('input[type="password"]')).some(isShown);
+    if (hasPwd) return true;
+    const txt = (document.body && document.body.innerText) || "";
+    return txt.includes("تسجيل الدخول للسجل") && txt.includes("دخول");
+  }
+
+  function findVisibleFullAdmin() {
     const box = document.getElementById("phDeliveryExtraCards");
-    const nodes = Array.from(document.querySelectorAll("div, section, aside")).filter(el => {
+    const candidates = Array.from(document.querySelectorAll("div, section, aside")).filter(el => {
       if (!el || el === box) return false;
       if (box && (box.contains(el) || el.contains(box))) return false;
       const txt = (el.textContent || "");
       if (!txt.includes("لوحة تحكم الأدمن الكاملة")) return false;
-      // استبعاد الحاويات الضخمة التي تمثل الصفحة بالكامل أو الواجهة الرئيسية
+      if (txt.includes("سجل ساعات عمل الديليفري")) return false;
       const r = el.getBoundingClientRect();
-      const hasMainHeader = txt.includes("سجل ساعات عمل الديليفري");
-      return !hasMainHeader && r.height > 60 && r.height < 5000;
+      return isShown(el) && r.height > 60 && r.height < 6000;
     });
-
-    nodes.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height);
-    return nodes[0] || null;
+    candidates.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height);
+    return candidates[0] || null;
   }
 
-  function syncAdminCards() {
+  function enforceLoginHide() {
     const box = document.getElementById("phDeliveryExtraCards");
     if (!box) return;
+
+    if (hasActiveLoginPrompt()) {
+      box.style.setProperty("display", "none", "important");
+      return;
+    }
+
+    const adminPanel = findVisibleFullAdmin();
+    if (!adminPanel) {
+      box.style.setProperty("display", "none", "important");
+      return;
+    }
 
     box.style.flexDirection = "column";
     box.style.gap = "12px";
@@ -1743,17 +1762,11 @@
       child.style.boxSizing = "border-box";
     });
 
-    const panel = findExactAdminPanel();
-    if (!panel || !isReallyShown(panel)) {
-      box.style.display = "none";
-      return;
-    }
-
-    if (box.parentElement !== panel) {
+    if (box.parentElement !== adminPanel) {
       box.classList.remove("ph-del-ext-wrap");
-      panel.appendChild(box);
+      adminPanel.appendChild(box);
     }
-    box.style.display = "flex";
+    box.style.setProperty("display", "flex", "important");
   }
 
   function toast(msg) {
@@ -2025,7 +2038,7 @@
   }
 
   document.addEventListener("click", function() {
-    setTimeout(syncAdminCards, 80);
+    setTimeout(enforceLoginHide, 80);
   }, { passive: true });
 
   document.addEventListener("change", (e) => handleTimeField(e.target), true);
@@ -2038,7 +2051,7 @@
   function boot() {
     syncUI();
     renderBanner();
-    syncAdminCards();
+    enforceLoginHide();
     if (localStorage.getItem(EP_KEY)) {
       setStatus("المزامنة السحابية جاهزة (اضغط جلب الآن للتحديث)");
     }
