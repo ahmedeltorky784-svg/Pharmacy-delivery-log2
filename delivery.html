@@ -420,15 +420,17 @@
 </style>
 
 
+
+
+
 <style id="phLoginGuardCSS">
   #phDeliveryExtraCards {
-    display: none;
+    display: none !important;
     flex-direction: column;
     gap: 12px;
   }
-  body.ph-login-active #phDeliveryExtraCards,
-  body.ph-admin-closed #phDeliveryExtraCards {
-    display: none !important;
+  body.ph-admin-panel-open #phDeliveryExtraCards {
+    display: flex !important;
   }
 </style>
 
@@ -1696,6 +1698,9 @@
 
 
 
+
+
+
 <script id="phLoginGuardJS">
 (function() {
   const DEFAULT_TEXT = "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
@@ -1712,7 +1717,7 @@
   let player = null;
   let lastPlayed = 0;
 
-  function isVisibleNode(el) {
+  function isShown(el) {
     if (!el) return false;
     let cur = el;
     while (cur && cur !== document.documentElement) {
@@ -1726,10 +1731,11 @@
     return r.width > 0 && r.height > 0;
   }
 
-  function checkLoginScreen() {
-    const hasPwd = Array.from(document.querySelectorAll('input[type="password"]')).some(isVisibleNode);
-    const bodyTxt = (document.body && document.body.innerText) || "";
-    return hasPwd || (bodyTxt.includes("تسجيل الدخول للسجل") && bodyTxt.includes("دخول"));
+  function isStillOnLogin() {
+    const pwdExists = document.querySelector('input[type="password"]') !== null;
+    if (pwdExists) return true;
+    const txt = (document.body && document.body.innerText) || "";
+    return txt.includes("تسجيل الدخول للسجل") && txt.includes("اختر الاسم أو الأدمن");
   }
 
   function findOpenAdminBox() {
@@ -1737,11 +1743,12 @@
     const list = Array.from(document.querySelectorAll("div, section, aside")).filter(el => {
       if (!el || el === box) return false;
       if (box && (box.contains(el) || el.contains(box))) return false;
+      if (el.querySelector('input[type="password"]')) return false;
       const txt = (el.textContent || "");
       if (!txt.includes("لوحة تحكم الأدمن الكاملة")) return false;
       if (txt.includes("سجل ساعات عمل الديليفري")) return false;
       const r = el.getBoundingClientRect();
-      return isVisibleNode(el) && r.height > 60 && r.height < 6000;
+      return isShown(el) && r.height > 60 && r.height < 6000;
     });
     list.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height);
     return list[0] || null;
@@ -1751,14 +1758,14 @@
     const box = document.getElementById("phDeliveryExtraCards");
     if (!box || !document.body) return;
 
-    const loginActive = checkLoginScreen();
-    const adminBox = loginActive ? null : findOpenAdminBox();
+    if (isStillOnLogin()) {
+      document.body.classList.remove("ph-admin-panel-open");
+      return;
+    }
 
-    document.body.classList.toggle("ph-login-active", loginActive);
-    document.body.classList.toggle("ph-admin-closed", !adminBox);
-
-    if (loginActive || !adminBox) {
-      box.style.setProperty("display", "none", "important");
+    const adminBox = findOpenAdminBox();
+    if (!adminBox) {
+      document.body.classList.remove("ph-admin-panel-open");
       return;
     }
 
@@ -1781,7 +1788,7 @@
       box.classList.remove("ph-del-ext-wrap");
       adminBox.appendChild(box);
     }
-    box.style.setProperty("display", "flex", "important");
+    document.body.classList.add("ph-admin-panel-open");
   }
 
   function toast(msg) {
