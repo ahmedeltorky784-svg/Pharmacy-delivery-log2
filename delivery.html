@@ -1917,5 +1917,92 @@ window.addEventListener("DOMContentLoaded", drawPharmacyEmployees);
 })();
 </script>
 
+
+<script id="phDelSaveAudioChangesJS">
+(function() {
+  var K_AUDIO_SRC = "ph_del_entry_audio_src_v1";
+  var K_AUDIO_MODE = "ph_del_entry_audio_mode_v1";
+  var K_AUDIO_TS = "ph_del_entry_audio_ts_v1";
+  var K_AUDIO_NAME = "ph_del_entry_audio_name_v1";
+
+  function applyAudioChangesAndNotifyStaff() {
+    var audioFile = document.getElementById("phDelEntryAudioFile");
+    var audioMode = document.getElementById("phDelEntryAudioMode");
+    var audioStatus = document.getElementById("phDelEntryAudioStatus");
+    var modeVal = audioMode ? audioMode.value : "manual";
+
+    function finishSave(labelName) {
+      var ts = Date.now();
+      try {
+        localStorage.setItem(K_AUDIO_MODE, modeVal);
+        if (labelName) localStorage.setItem(K_AUDIO_NAME, labelName);
+        localStorage.setItem(K_AUDIO_TS, String(ts));
+        localStorage.setItem("ph_del_admin_activated_ts_v1", String(ts));
+      } catch (e) {}
+
+      if (audioStatus) {
+        audioStatus.textContent = "الحالة: تم حفظ التغيرات وتحديث الصوت عند الموظفين";
+      }
+
+      // إرسال التحديث السحابي لو رابط المزامنة مضبوط
+      var syncUrl = "";
+      try {
+        syncUrl = localStorage.getItem("ph_del_suite_sync_url_v1") || localStorage.getItem("ph_del_sync_endpoint_v1") || "";
+      } catch (e) {}
+
+      if (syncUrl && /^https?:\/\//i.test(syncUrl)) {
+        fetch(syncUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            updatedAt: ts,
+            audioMode: modeVal,
+            audioName: labelName || ""
+          })
+        }).catch(function() {});
+      }
+    }
+
+    var fileObj = audioFile && audioFile.files && audioFile.files[0];
+    if (fileObj) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          localStorage.setItem(K_AUDIO_SRC, ev.target.result);
+        } catch (e) {}
+        finishSave(fileObj.name);
+      };
+      reader.readAsDataURL(fileObj);
+    } else {
+      var existingName = "";
+      try { existingName = localStorage.getItem(K_AUDIO_NAME) || ""; } catch (e) {}
+      finishSave(existingName);
+    }
+  }
+
+  function injectSaveAudioButton() {
+    var clearBtn = document.getElementById("phDelClearEntryAudioBtn");
+    if (!clearBtn || !clearBtn.parentElement) return;
+    if (document.getElementById("phDelSaveAudioChangesBtn")) return;
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.id = "phDelSaveAudioChangesBtn";
+    saveBtn.className = "ph-del-btn-green";
+    saveBtn.textContent = "حفظ التغيرات";
+    saveBtn.style.padding = "8px 12px";
+    saveBtn.style.fontSize = "13px";
+    saveBtn.addEventListener("click", applyAudioChangesAndNotifyStaff);
+
+    clearBtn.insertAdjacentElement("afterend", saveBtn);
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    injectSaveAudioButton();
+    setInterval(injectSaveAudioButton, 500);
+  });
+})();
+</script>
+
 </body>
 </html>
